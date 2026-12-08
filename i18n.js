@@ -23,6 +23,13 @@ export const EXTRA = {
   langLabel: ['语言', 'Language', '言語', '언어'],
   giftShort: ['🎁 领币', '🎁 Gift', '🎁 報酬', '🎁 선물'],
   dexShort: ['图鉴', 'Dex', '図鑑', '도감'],
+  bentoMachines: ['全部 9 台', '9 Machines', '全9台', '전체 9대'],
+  bentoMachinesSub: ['切换主题机台', 'Switch arcade', '台をえらぶ', '기계 바꾸기'],
+  bentoDexSub: ['72 款全收集', 'All 72 models', '全72種一覧', '72종 도감'],
+  bentoWsSub: ['AI 定制 3D 娃', 'Create 3D plush', 'オリジナル生成', 'AI 3D 인형'],
+  bentoRelay: ['同台挑战', 'Relay Duel', '同じ盤面で挑戦', '같은 판 대결'],
+  bentoRelaySub: ['邀好友补一爪', 'Share this board', '友だちにパス', '친구에게 공유'],
+  pityTitle: ['⚡ 强力保底', '⚡ Pity Charge', '⚡ パワーチャージ', '⚡ 파워 충전'],
   soundOn: ['音乐', 'BGM', 'BGM', 'BGM'],
   soundOff: ['静音', 'Muted', 'ミュート', '음소거'],
   wsDesc: [
