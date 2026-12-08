@@ -13,7 +13,7 @@
   <button id="gift" class="gift-chip" type="button" hidden></button>
   <button id="modeQuick" class="icon-btn" aria-label="切换主题" title="切换主题">◐</button>
   <button id="lang" class="icon-btn" aria-label="Switch language">中</button>
-  <button id="album" class="album-btn"><span class="cab-icon" aria-hidden="true">❖</span><span data-i="collection" class="album-label">收藏柜</span><b id="count">0/72</b></button>
+  <button id="album" class="album-btn"><span class="cab-icon" aria-hidden="true">❖</span><span data-i="dexShort" class="album-label">图鉴</span> <b id="count">0/72</b></button>
   <button id="moreBtn" class="icon-btn more-btn" aria-label="更多" aria-haspopup="true" aria-expanded="false" title="更多">⋯</button>
   <div id="moreMenu" class="more-menu" hidden>
    <div class="menu-sec"><small data-i="themeLabel">界面主题</small><div class="theme-seg"><button type="button" data-set-mode="gallery" data-i="modeGallery">明黄画廊</button><button type="button" data-set-mode="light" data-i="modeLight">奶油盲盒</button><button type="button" data-set-mode="night" data-i="modeNight">黑金夜间</button></div></div>
@@ -31,6 +31,7 @@
    <div class="scene-vignette" aria-hidden="true"></div>
    <div id="stageLoader" class="stage-loader" aria-live="polite"><div class="loader-claw"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="12" r="4" fill="currentColor"/><path d="M12.2 14.4 7.4 20.8l2.8 4.8M19.8 14.4l4.8 6.4-2.8 4.8M16 16.2v6.6l-1.8 3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="loader-bar"><i></i></div><span data-i="started">正在布置机台…</span></div>
    <div class="scene-top"><button id="machinePickBtn" class="machine-pill" type="button" aria-haspopup="dialog"><span id="themeCode">01 · 月光旅店</span><i aria-hidden="true">▾</i></button></div>
+   <section id="mission" class="stage-mission" hidden aria-live="polite"><img id="goalArt" alt=""><div class="sm-info"><small data-i="challengeTitle"></small><strong id="goalName"></strong><span id="missionText"></span></div><div class="mission-actions"><button id="copyQuest" data-i="copyQuest"></button><button id="retry" data-i="retry" hidden></button><a id="lobby" href="./" data-i="lobby"></a></div></section>
    <div id="aimTarget" class="aim-target" hidden><img id="aimImg" alt=""><div><b id="aimName"></b><small id="aimMeta"></small></div></div>
    <button id="prevMachine" class="stage-nav prev" type="button" aria-label="上一台机台">‹</button>
    <button id="nextMachine" class="stage-nav next" type="button" aria-label="下一台机台">›</button>
@@ -46,7 +47,11 @@
   <div class="console-top"><div class="eyebrow"><i></i> <span data-i="machineLabel">当前机台</span></div><div id="themeNumber">01 / 09</div></div>
   <div class="console-head"><h2 id="themeName">月光旅店</h2><div id="themeStory">月亮下班以后，小动物在这里留宿。</div></div>
   <div id="roster" class="roster" aria-label="本机图鉴"></div>
-  <section id="mission" hidden aria-live="polite"><img id="goalArt" alt=""><div><small data-i="challengeTitle"></small><strong id="goalName"></strong><span id="missionText"></span></div><div class="mission-actions"><button id="copyQuest" data-i="copyQuest"></button><button id="retry" data-i="retry" hidden></button><a id="lobby" href="./" data-i="lobby"></a></div></section>
+  <div id="deskOps" class="desk-ops">
+   <div class="ops-row"><div class="ops-prog"><small id="setProgLabel">本机收集 0/8</small><div class="ops-bar"><i id="setProgFill"></i></div></div><button type="button" id="deskDexBtn" class="ops-link" data-i="dex">完整图鉴</button></div>
+   <div id="spotCard" class="spot-card"><img id="spotImg" alt=""><div><b id="spotName"></b><small id="spotMeta"></small><p id="spotBio"></p></div></div>
+   <div class="ops-meta"><span id="opsRates">✦ 闪光 7% · 6 爪强力保底</span><button type="button" id="deskWorkshop" class="ops-mini">✦ <span data-i="workshop">造娃工坊</span></button></div>
+  </div>
   <div id="invalid" hidden role="alert"><span data-i="invalid"></span> <a href="./" data-i="lobby"></a></div>
   <div class="console-foot">
    <div class="hud-line"><div class="status" id="status" role="status" aria-live="polite"><i></i><span>加载机台…</span></div><div class="coins grab-coins"><span class="coin-mark" aria-hidden="true">✦</span><strong id="balance">20</strong><span class="sr-only" data-i="balance">金币</span><button id="refill" class="refill-chip" data-i="refill" hidden>+10</button></div></div>

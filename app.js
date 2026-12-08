@@ -137,17 +137,24 @@ function showTheme(){
  if($('prevMachine'))$('prevMachine').disabled=!!(run||relayRun);
  if($('nextMachine'))$('nextMachine').disabled=!!(run||relayRun);
  if($('machinePickBtn'))$('machinePickBtn').disabled=!!(run||relayRun);
- // Desktop machine lineup roster (4x2 thumbnails showing all 8 items in current machine)
+ // Desktop machine lineup roster (4x2 thumbnails) + live set progress & character spotlight
  const ros=$('roster');
  if(ros){
-  const ids=members(current);
-  ros.replaceChildren(...ids.map(id=>{
-   const d=toys[id],got=!!data.owned[id],cell=document.createElement('div');
-   cell.className='ros-item'+(got?' got':'');cell.title=name(d);
+  const ids=members(current),gotCnt=setProgress(data.owned,current);
+  ros.replaceChildren(...ids.map((id,idx)=>{
+   const d=toys[id],got=!!data.owned[id],cell=document.createElement('button');
+   cell.type='button';cell.className='ros-item'+(got?' got':'');cell.title=name(d);
    const im=new Image();im.src=d.image;im.alt=name(d);im.decoding='async';
    const sp=document.createElement('span');sp.textContent=name(d);
-   cell.append(im,sp);return cell;
+   cell.append(im,sp);
+   cell.addEventListener('click',()=>showSpot(d));
+   return cell;
   }));
+  if($('setProgLabel'))$('setProgLabel').textContent=(data.lang===0?'本机收集 ':data.lang===2?'シリーズ ':data.lang===3?'시리즈 ':'Set ')+gotCnt+'/'+SET_SIZE+(gotCnt===SET_SIZE?' ✓':'');
+  if($('setProgFill'))$('setProgFill').style.width=(gotCnt/SET_SIZE*100)+'%';
+  if($('opsRates'))$('opsRates').textContent=data.lang===0?`✦ 闪光 ${Math.round((opConfig.shinyRate||.07)*100)}% · ${opConfig.pityCycle||6} 爪强力保底`:`✦ Shiny ${Math.round((opConfig.shinyRate||.07)*100)}% · Pity ${opConfig.pityCycle||6}`;
+  const pickSpot=ids.find(id=>!data.owned[id])??ids[0];
+  showSpot(toys[pickSpot]);
  }
  $('themes').replaceChildren(...themes.map((a,i)=>{
   const b=document.createElement('button');b.type='button';b.dataset.theme=i;b.disabled=!!(run||relayRun);b.setAttribute('aria-pressed',i===current);b.style.setProperty('--swatch',a[4]);
@@ -162,6 +169,13 @@ function showTheme(){
   b.addEventListener('click',()=>{if(switchMachine(i))$('machinePicker')?.close();});
   return b;
  }));
+}
+function showSpot(d){
+ if(!d||!$('spotCard'))return;
+ $('spotImg').src=d.image;$('spotName').textContent=name(d);
+ const owned=data.owned[d.id]||0;
+ $('spotMeta').textContent=rName(d.level)+(owned?' · ×'+owned:(data.lang===0?' · 未收集':' · Uncollected'));
+ $('spotBio').textContent=bioOf(d.id)||(data.lang===0?'瞄准它并在准星闪金光时下爪，更容易一爪带走。':'Aim and drop on the golden pulse for stronger grip.');
 }
 function setStageLoading(on){
  const el=$('stageLoader');if(!el)return;
@@ -414,7 +428,9 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{const d=mapping[e.code];if(d){machine?.moving.delete(d);document.querySelector('[data-move="'+d+'"]')?.classList.remove('pressed');}});
 window.addEventListener('blur',()=>{machine?.moving.clear();q('.pressed').forEach(el=>el.classList.remove('pressed'));});
-$('album').addEventListener('click',()=>{machine?.moving.clear();drawCollection();$('collection').showModal()});
+$('album').addEventListener('click',()=>{machine?.moving.clear();collectionMode='dex';drawCollection();$('collection').showModal()});
+$('deskDexBtn')?.addEventListener('click',()=>{machine?.moving.clear();collectionMode='dex';drawCollection();$('collection').showModal()});
+$('deskWorkshop')?.addEventListener('click',()=>$('workshopBtn')?.click());
 $('machinePickBtn')?.addEventListener('click',()=>{if(run||relayRun)return;machine?.moving.clear();showTheme();$('machinePicker')?.showModal();});
 $('machinePicker')?.addEventListener('click',e=>{if(e.target===$('machinePicker'))$('machinePicker').close();});
 $('prevMachine')?.addEventListener('click',()=>switchMachine((current-1+themes.length)%themes.length));

@@ -22,6 +22,7 @@ export const EXTRA = {
   themeLabel: ['界面主题', 'Theme', 'テーマ', '테마'],
   langLabel: ['语言', 'Language', '言語', '언어'],
   giftShort: ['🎁 领币', '🎁 Gift', '🎁 報酬', '🎁 선물'],
+  dexShort: ['图鉴', 'Dex', '図鑑', '도감'],
   soundOn: ['音乐', 'BGM', 'BGM', 'BGM'],
   soundOff: ['静音', 'Muted', 'ミュート', '음소거'],
   wsDesc: [
