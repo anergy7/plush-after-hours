@@ -87,7 +87,7 @@ for i, x, y, s in sorted(pile, key=lambda v: v[2]):
 d.rounded_rectangle([60, 70, 300, 116], 23, fill=(217, 183, 122))
 d.text((180, 93), '免费 · 点开即抓', font=font(24), fill=(37, 24, 45), anchor='mm')
 d.text((60, 150), '一起抓娃娃', font=font(96), fill=(255, 243, 238))
-d.text((62, 272), '3D 抓娃娃 · 64 只原创与主题毛绒', font=font(38), fill=(230, 214, 240))
+d.text((62, 272), '3D 抓娃娃 · 72 款毛绒与航模奇物', font=font(38), fill=(230, 214, 240))
 d.text((62, 330), '瞄准黄金时刻，同盘一较高下。', font=font(32), fill=(200, 186, 214))
 d.text((62, 520), 'CLAW TOGETHER · LUXE ARCADE', font=font(26), fill=(247, 189, 174))
 og.convert('RGB').save(DIST / 'og-image.png', optimize=True)

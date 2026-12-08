@@ -6,9 +6,9 @@ import {load,persist,clean} from '../dist/storage.js';
 import {CHUTE,gripScore,inChute,creditCatch,TURN} from '../dist/rules.js';
 import {masks} from '../dist/shapes.js';
 import * as C from '../dist/vendor/cannon-es.js';
-test('64 distinct collectible assets, 8 per theme and shape data matches',()=>{
- assert.equal(themes.length,8);assert.equal(toys.length,64);assert.equal(new Set(toys.map(t=>t.en)).size,64);
- for(let m=0;m<8;m++){const ids=members(m);assert.equal(new Set(ids).size,8);assert(ids.every(i=>machineOf(i)===m))}
+test('72 distinct collectible assets, 8 per theme and shape data matches',()=>{
+ assert.equal(themes.length,9);assert.equal(toys.length,72);assert.equal(new Set(toys.map(t=>t.en)).size,72);
+ for(let m=0;m<9;m++){const ids=members(m);assert.equal(new Set(ids).size,8);assert(ids.every(i=>machineOf(i)===m))}
  for(const a of themes){assert.match(a[4],/^#[a-f0-9]{6}$/);assert.match(a[5],/^#[a-f0-9]{6}$/);}
  for(const d of toys){const f=new URL('../dist/art/'+d.id+'.webp',import.meta.url);assert(existsSync(f));assert.equal(readFileSync(f).subarray(8,12).toString(),'WEBP');assert.equal(Buffer.from(masks[d.id],'base64').length,48*48);}
 });
@@ -27,7 +27,7 @@ test('reward and save roundtrip; invalid data is sanitized',()=>{
  const state=clean();state.coins--;assert.deepEqual(creditCatch(state,8),{first:true,reward:2});assert.deepEqual(creditCatch(state,8),{first:false,reward:1});
  let v;const mock={getItem:()=>v,setItem:(_,next)=>{v=next}};
  assert(persist(state,mock));assert.deepEqual(load(mock),state);
- v='{"owned":{"8":4,"987":71},"coins":-4,"machine":8,"lang":1}';assert.deepEqual(load(mock),{...clean(),lang:1,owned:{8:4}});
+ v='{"owned":{"8":4,"987":71},"coins":-4,"machine":9,"lang":1}';assert.deepEqual(load(mock),{...clean(),lang:1,owned:{8:4}});
  v='bad';assert.deepEqual(load(mock),clean());
 });
 test('Cannon toy body rests on cabinet floor and collides with other bodies',()=>{

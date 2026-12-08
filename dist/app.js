@@ -87,9 +87,14 @@ function updateMoney(){
  $('count').textContent=count()+'/'+TOTAL;
  $('progress').textContent=count()+' / '+TOTAL;
  $('gift').hidden=special||!giftAvailable(data);$('gift').textContent=t('giftShort');
- const lm=$('luck');lm.hidden=special;
- if(!special){const n=Math.min(LUCK_MAX,data.misses);lm.querySelector('b').textContent=t('luck');lm.title=t('luckTip');
-  lm.querySelector('.pips').replaceChildren(...Array.from({length:LUCK_MAX},(_,i)=>{const p=document.createElement('i');if(i<n)p.className='on';return p}));lm.classList.toggle('full',n>=LUCK_MAX);}
+ const lm=$('luck'),fg=$('luckFg');
+ if(lm){
+  const n=special?0:Math.min(LUCK_MAX,data.misses);
+  lm.title=special?'':t('luckTip');
+  lm.classList.toggle('full',!special&&n>=LUCK_MAX);
+  lm.classList.toggle('charged',!special&&n>0);
+  if(fg){const C=2*Math.PI*56;fg.style.strokeDasharray=C.toFixed(1);fg.style.strokeDashoffset=(C*(1-n/LUCK_MAX)).toFixed(1);}
+ }
  $('coach').hidden=!data.coach||special||!machine;
  if(!$('coach').hidden){$('coach').firstElementChild.textContent=t(aimedToy?'coach2':'coach1');$('grab').classList.toggle('pulse',!!aimedToy)}else $('grab').classList.remove('pulse');
 }
@@ -192,7 +197,7 @@ function drawCollection(){
   title.textContent=name(d);details.style.setProperty('--rarity',rarity[d.level][2]);
   details.textContent=rName(d.level)+(ownedCnt?' · ×'+ownedCnt:'')+(data.shiny[d.id]?' · ✦'+data.shiny[d.id]:'');
   if(data.shiny[d.id])card.classList.add('shiny');
-  if(d.ip||isUgc){card.classList.add('ip');const tag=document.createElement('i');tag.className='ip-tag';tag.textContent=isUgc?'UGC':d.series==='kingdoms'?'三国':d.series==='marsh'?'水浒':d.series==='express'?'铁道':'IP';card.append(tag)}
+  if(d.ip||isUgc){card.classList.add('ip');const tag=document.createElement('i');tag.className='ip-tag';tag.textContent=isUgc?'UGC':d.series==='kingdoms'?'三国':d.series==='marsh'?'水浒':d.series==='express'?'铁道':d.series==='aero'?'模型':'IP';card.append(tag)}
   card.append(img,title,details);
   const bioTxt=isUgc?d.bio:bioOf(d.id);
   if((d.ip||isUgc)&&ownedCnt&&bioTxt){const bio=document.createElement('p');bio.className='bio';bio.textContent=bioTxt;card.append(bio)}
@@ -334,6 +339,7 @@ $('sound').addEventListener('click',()=>{data.sound=!data.sound;save();showSound
 $('lang').addEventListener('click',()=>{data.lang=(data.lang+1)%4;save();locale();event('lang_change',{lang:HTML_LANG[data.lang]});});
 function showMode(){
  q('[data-set-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.setMode===mode)));
+ const mq=$('modeQuick');if(mq){mq.textContent=mode==='night'?'☾':mode==='light'?'✿':'◐';const l=t(mode==='night'?'modeNight':mode==='light'?'modeLight':'modeGallery');mq.title=l;mq.setAttribute('aria-label',l);}
 }
 function applyMode(next){
  if(!['gallery','light','night'].includes(next))return;
@@ -343,10 +349,11 @@ function applyMode(next){
  machine?.setMode(mode);showMode();tone('tick');event('mode_change',{mode});
 }
 q('[data-set-mode]').forEach(b=>b.addEventListener('click',()=>applyMode(b.dataset.setMode)));
+$('modeQuick')?.addEventListener('click',()=>{const order=['gallery','light','night'];applyMode(order[(order.indexOf(mode)+1)%3]);});
 function closeMore(){const m=$('moreMenu');if(m&&!m.hidden){m.hidden=true;$('moreBtn')?.setAttribute('aria-expanded','false');}}
 $('moreBtn')?.addEventListener('click',e=>{e.stopPropagation();const m=$('moreMenu');if(!m)return;const open=m.hidden;m.hidden=!open;$('moreBtn').setAttribute('aria-expanded',String(open));});
 document.addEventListener('click',e=>{const m=$('moreMenu');if(m&&!m.hidden&&!m.contains(e.target)&&e.target!==$('moreBtn'))closeMore();});
-$('shareMenu')?.addEventListener('click',()=>{closeMore();$('share')?.click();});
+$('relayBtn')?.addEventListener('click',closeMore);
 $('refill').addEventListener('click',()=>{if(run||data.coins!==0)return;unlockAudio();data.coins=opConfig.refillCoins||10;save();tone('coin');updateMoney();if(machine.phase==='ready')notify('ready')});
 $('view').addEventListener('click',()=>machine?.cycleView());
 $('homeView').addEventListener('click',()=>machine?.resetView());

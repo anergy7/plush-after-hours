@@ -8,8 +8,8 @@ test('public configuration round trips without inherited query or fragment',()=>
 });
 test('reject malformed, duplicate, unsupported or out-of-theme configuration',()=>{
  const s='?challenge=1&m=2&s=0&t=16';
- for(const bad of [s.replace('=1&','=2&'),s.replace('m=2','m=8'),s.replace('t=16','t=18'),s.replace('t=16','t=36'),s.replace('t=16','t=64'),s+'&s=0',s+'&coins=9',s.replace('&t=16',''),...['','-1','1.2','01','4294967296','NaN'].map(v=>s.replace('s=0','s='+v))])assert.throws(()=>decode(bad));
- assert.deepEqual(decode(s),{machine:2,target:16,seed:0});assert.deepEqual(decode(s.replace('t=16','t=35')),{machine:2,target:35,seed:0});assert.deepEqual(decode('?challenge=1&m=5&s=7&t=41'),{machine:5,target:41,seed:7});assert.deepEqual(decode('?challenge=1&m=6&s=9&t=50'),{machine:6,target:50,seed:9});assert.deepEqual(decode('?challenge=1&m=7&s=11&t=58'),{machine:7,target:58,seed:11});
+ for(const bad of [s.replace('=1&','=2&'),s.replace('m=2','m=9'),s.replace('t=16','t=18'),s.replace('t=16','t=36'),s.replace('t=16','t=72'),s+'&s=0',s+'&coins=9',s.replace('&t=16',''),...['','-1','1.2','01','4294967296','NaN'].map(v=>s.replace('s=0','s='+v))])assert.throws(()=>decode(bad));
+ assert.deepEqual(decode(s),{machine:2,target:16,seed:0});assert.deepEqual(decode(s.replace('t=16','t=35')),{machine:2,target:35,seed:0});assert.deepEqual(decode('?challenge=1&m=5&s=7&t=41'),{machine:5,target:41,seed:7});assert.deepEqual(decode('?challenge=1&m=6&s=9&t=50'),{machine:6,target:50,seed:9});assert.deepEqual(decode('?challenge=1&m=7&s=11&t=58'),{machine:7,target:58,seed:11});assert.deepEqual(decode('?challenge=1&m=8&s=13&t=64'),{machine:8,target:64,seed:13});
 });
 test('seed reproduces every spawn and includes every possible target',()=>{
  const a=layout(2,0);assert.deepEqual(a,layout(2,0));assert.deepEqual(a,layout(2));assert.deepEqual(layout(2,42),layout(2,42));assert.notDeepEqual(a,layout(2,1));

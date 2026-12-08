@@ -772,3 +772,68 @@ html[data-mode=gallery] .c-cast img{filter:drop-shadow(0 8px 10px rgba(0,0,0,.15
  html[data-mode=gallery] .grab{box-shadow:0 6px 0 #d4a800,0 16px 30px -10px rgba(240,196,25,.6),inset 0 2px 0 rgba(255,255,255,.75)}
  html[data-mode=gallery] .grab::before{border-color:rgba(24,24,27,.14)}
 }
+
+/* ==========================================================================
+   v0.11 · Strict Single-Screen Zero-Scroll App Shell + Floating Stage Gift + Circular Luck Ring
+   ========================================================================== */
+html,body{height:100dvh;height:100svh;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column}
+.bar{flex:none;width:100%;padding:calc(10px + var(--safe-t)) 22px 10px}
+main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:12px 22px 14px;overflow:hidden}
+.game{flex:1;min-height:0;align-items:stretch}
+.left{display:flex;flex-direction:column;min-height:0}
+.scene-shell{flex:1;min-height:0;aspect-ratio:auto}
+.themes{flex:none;margin-top:10px}
+.console{display:flex;flex-direction:column;justify-content:space-between;min-height:0;padding:18px;overflow:hidden}
+.console h2{margin:10px 0 4px;font-size:28px}
+.hud{display:flex;align-items:center;gap:10px;margin:10px 0}
+.coins{flex:none;padding:7px 12px 7px 8px;gap:8px;border-radius:999px}
+.coin-mark{width:28px;height:28px;font-size:13px}
+.coins strong{font-size:20px}
+.hud .status{flex:1;min-width:0;margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Floating Daily Gift badge on bottom-left of 3D stage (symmetrical with camera controls) */
+.stage-gift{position:absolute;left:12px;bottom:12px;z-index:6;display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--gold-ink);background:linear-gradient(180deg,var(--gold-hi),var(--gold));border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 20px -6px rgba(0,0,0,.4);animation:pop .25s ease-out}
+.stage-gift::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 2px #fff}
+
+/* Integrated Luck Gauge Ring wrapping the Drop Claw button */
+.grab-wrap{position:relative;display:grid;place-items:center}
+.luck-arc{display:none}
+.grab-wrap.full .grab{box-shadow:0 6px 0 var(--gold-deep),0 0 0 5px rgba(255,214,110,.35),0 0 34px rgba(255,214,110,.7)}
+
+/* Dialogs still scroll cleanly inside their modal body */
+dialog{overflow:auto}
+
+@media (max-width:760px){
+ .bar{padding:calc(7px + var(--safe-t)) 10px 7px}
+ main{padding:6px 10px calc(8px + var(--safe-b))}
+ .game{display:flex;flex-direction:column;gap:0}
+ .left{flex:1;min-height:0}
+ .scene-shell{height:auto;min-height:160px;border-radius:20px}
+ .themes{margin:7px -10px 0;padding:2px 10px 2px}
+ .console{flex:none;margin-top:6px;padding:8px 10px;gap:6px;border-radius:20px}
+ .hud{display:flex;align-items:center;gap:8px;margin:0;padding:0}
+ .coins{padding:4px 10px 4px 5px;gap:6px}
+ .coin-mark{width:24px;height:24px;font-size:12px}
+ .coins strong{font-size:17px}
+ .hud .status{font-size:11px;justify-content:flex-end;text-align:right}
+ .controller{gap:10px}
+ .deck{padding:7px 8px;border-radius:16px}
+ .pad{grid-template:repeat(3,38px)/repeat(3,38px);gap:3px}
+ .turn button{width:38px;height:38px;margin:0 0 4px;font-size:16px}
+ .grab-wrap{width:108px;height:108px;flex:none}
+ .luck-arc{display:block;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
+ .luck-bg{fill:none;stroke:var(--line-hi);stroke-width:4}
+ .luck-fg{fill:none;stroke:var(--gold);stroke-width:4.5;stroke-linecap:round;transition:stroke-dashoffset .4s cubic-bezier(.2,1,.3,1)}
+ .grab-wrap.full .luck-fg{stroke:#ff9f1c;filter:drop-shadow(0 0 6px rgba(255,210,80,.9))}
+ .grab{width:94px;height:94px;font-size:14px;letter-spacing:.08em}
+ .stage-gift{left:10px;bottom:10px;padding:6px 11px;font-size:11.5px}
+ .view-controls{right:10px;bottom:10px}
+ .view-controls button{width:34px;height:34px;font-size:13px}
+}
+@media (max-width:760px) and (max-height:660px){
+ .pad{grid-template:repeat(3,34px)/repeat(3,34px)}
+ .turn button{width:34px;height:34px}
+ .grab-wrap{width:96px;height:96px}
+ .grab{width:84px;height:84px;font-size:13px}
+}

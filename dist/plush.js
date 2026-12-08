@@ -268,10 +268,12 @@ export function makePlush(d) {
   ];
   const isHero = HEROES.includes(k);
   const TRAINS = ['steam', 'greensleeper', 'fuxing', 'harmony', 'sakuratram', 'orient', 'snowtrain'];
+  const MODELS = ['biplane', 'jetliner', 'fighter', 'heli', 'camera', 'console', 'walkman', 'espresso'];
   const isTrain = TRAINS.includes(k);
+  const isModel = MODELS.includes(k);
   const fish = ['whale', 'narwhal', 'seal'].includes(k);
   const round = ['octopus', 'star', 'mushroom', 'donut', 'snail', 'crab', 'sunorigin'].includes(k);
-  const chibi = !fish && !round && !isTrain;
+  const chibi = !fish && !round && !isTrain && !isModel;
 
   let headY = 0.145;
   let faceZ = 0.236;
@@ -308,7 +310,7 @@ export function makePlush(d) {
     faceZ = 0.252;
     eyeY = 0.036;
     eyeSpan = 0.105;
-  } else {
+  } else if (round) {
     // Round whimsical plush body
     if (k !== 'star') {
       ell(0, -0.11, 0, 0.255, 0.19, 0.20, base);
@@ -1517,6 +1519,129 @@ export function makePlush(d) {
     mouthStyle = 'cat';
   }
 
+  // ===== MACHINE 09: AERO & RETRO DIE-CAST / DESIGNER SCALE MODELS (64..71) =====
+  if (isModel) {
+    const paintGloss = makeColorMat(baseCol, 1);
+    const trimGloss = makeColorMat(trimCol, 1);
+    const chrome = makeColorMat(0xe6ebf2, 2);
+    const darkMetal = makeColorMat(0x282d36, 2);
+    const glassBlue = makeColorMat(0x6bb8f5, 1);
+    const amberGlass = makeColorMat(0xf5b841, 1);
+    const screenGreen = makeColorMat(0x9bc487, 1);
+    const redAccent = makeColorMat(0xe03e44, 1);
+    made.push(paintGloss, trimGloss, chrome, darkMetal, glassBlue, amberGlass, screenGreen, redAccent);
+    const boxPart = (x, y, z, w, h, dep, mat, rx = 0, ry = 0, rz = 0) => {
+      const m = new T.Mesh(new T.BoxGeometry(w, h, dep), mat);
+      m.position.set(x, y, z);
+      m.rotation.set(rx, ry, rz);
+      m.userData.unique = true;
+      g.add(m);
+      return m;
+    };
+    const cylPart = (x, y, z, rt, rb, h, mat, rx = 0, rz = 0) => {
+      const m = new T.Mesh(new T.CylinderGeometry(rt, rb, h, 18), mat);
+      m.position.set(x, y, z);
+      m.rotation.set(rx, 0, rz);
+      m.userData.unique = true;
+      g.add(m);
+      return m;
+    };
+
+    if (k === 'biplane') {
+      // Vintage red & cream propeller biplane miniature!
+      ell(0, -0.02, -0.01, 0.115, 0.105, 0.295, paintGloss);
+      ell(0, 0.055, -0.04, 0.068, 0.052, 0.085, darkMetal); // open cockpit
+      boxPart(0, 0.115, 0.04, 0.56, 0.022, 0.135, trimGloss); // upper wing
+      boxPart(0, -0.045, 0.04, 0.50, 0.022, 0.125, paintGloss); // lower wing
+      for (const s of [-1, 1]) {
+        cylPart(s * 0.175, 0.035, 0.04, 0.010, 0.010, 0.16, chrome); // wing struts
+        cylPart(s * 0.095, -0.155, 0.09, 0.048, 0.048, 0.024, darkMetal, 0, Math.PI / 2); // landing wheels
+      }
+      boxPart(0, 0.045, -0.255, 0.022, 0.125, 0.095, paintGloss); // tail fin
+      boxPart(0, -0.005, -0.255, 0.21, 0.016, 0.075, trimGloss); // tailplane
+      cylPart(0, -0.02, 0.285, 0.036, 0.045, 0.055, chrome, Math.PI / 2); // spinner
+      boxPart(0, -0.02, 0.305, 0.24, 0.024, 0.010, chrome, 0, 0, 0.35); // propeller blade
+    }
+    if (k === 'jetliner') {
+      // Sleek pearl-white commercial airliner model with azure tail & twin turbofans!
+      ell(0, -0.02, 0.0, 0.105, 0.105, 0.335, paintGloss);
+      ell(0, 0.025, 0.215, 0.078, 0.038, 0.065, darkMetal); // cockpit visor
+      for (const s of [-1, 1]) {
+        boxPart(s * 0.20, -0.045, -0.01, 0.34, 0.018, 0.115, paintGloss, 0, -s * 0.38, 0); // swept wings
+        cylPart(s * 0.155, -0.088, 0.045, 0.036, 0.032, 0.095, trimGloss, Math.PI / 2); // turbofan pods
+        cylPart(s * 0.155, -0.088, 0.094, 0.028, 0.028, 0.012, darkMetal, Math.PI / 2);
+      }
+      boxPart(0, 0.085, -0.265, 0.020, 0.165, 0.115, trimGloss, -0.28); // azure tail fin
+      boxPart(0, -0.005, -0.275, 0.22, 0.014, 0.075, paintGloss); // horizontal stabilizer
+    }
+    if (k === 'fighter') {
+      // Titanium-gray delta-wing stealth fighter jet with amber canopy!
+      ell(0, -0.03, 0.02, 0.105, 0.068, 0.345, paintGloss);
+      ell(0, 0.042, 0.115, 0.058, 0.048, 0.115, amberGlass); // golden-tinted stealth canopy
+      for (const s of [-1, 1]) {
+        boxPart(s * 0.165, -0.035, -0.04, 0.28, 0.016, 0.21, paintGloss, 0, -s * 0.52, 0); // delta wings
+        boxPart(s * 0.075, 0.055, -0.235, 0.016, 0.125, 0.105, paintGloss, -0.25, 0, -s * 0.28); // twin angled tail fins
+        cylPart(s * 0.042, -0.03, -0.295, 0.026, 0.030, 0.065, darkMetal, Math.PI / 2); // twin afterburners
+      }
+    }
+    if (k === 'heli') {
+      // High-visibility orange & white rescue helicopter miniature!
+      ell(0, -0.02, 0.065, 0.145, 0.135, 0.205, paintGloss);
+      ell(0, 0.015, 0.155, 0.118, 0.082, 0.115, glassBlue); // panoramic bubble canopy
+      cylPart(0, 0.005, -0.175, 0.028, 0.046, 0.28, trimGloss, Math.PI / 2); // tail boom
+      boxPart(0, 0.055, -0.305, 0.018, 0.115, 0.065, paintGloss); // tail fin
+      cylPart(0.025, 0.055, -0.305, 0.042, 0.042, 0.012, chrome, 0, Math.PI / 2); // tail rotor
+      cylPart(0, 0.135, 0.04, 0.022, 0.026, 0.065, chrome); // main rotor mast
+      boxPart(0, 0.172, 0.04, 0.52, 0.012, 0.034, darkMetal); // main rotor cross 1
+      boxPart(0, 0.172, 0.04, 0.034, 0.012, 0.52, darkMetal); // main rotor cross 2
+      for (const s of [-1, 1]) {
+        cylPart(s * 0.115, -0.175, 0.05, 0.012, 0.012, 0.32, chrome, Math.PI / 2); // landing skids
+        cylPart(s * 0.095, -0.135, 0.05, 0.010, 0.010, 0.095, chrome, 0, s * 0.25);
+      }
+    }
+    if (k === 'camera') {
+      // Classic silver & black rangefinder film camera model!
+      boxPart(0, -0.025, 0, 0.42, 0.24, 0.16, paintGloss); // black leatherette body
+      boxPart(0, 0.105, 0, 0.425, 0.075, 0.165, trimGloss); // brushed silver top plate
+      cylPart(0.015, -0.025, 0.115, 0.105, 0.112, 0.11, chrome, Math.PI / 2); // outer lens barrel
+      cylPart(0.015, -0.025, 0.165, 0.088, 0.088, 0.045, darkMetal, Math.PI / 2); // focus ring
+      cylPart(0.015, -0.025, 0.185, 0.068, 0.068, 0.018, glassBlue, Math.PI / 2); // coated glass lens
+      cylPart(-0.135, 0.155, 0.01, 0.034, 0.034, 0.035, chrome); // rewind dial
+      cylPart(0.145, 0.155, 0.01, 0.024, 0.024, 0.032, redAccent); // iconic red shutter button
+      boxPart(-0.125, 0.105, 0.085, 0.068, 0.042, 0.014, darkMetal); // viewfinder window
+    }
+    if (k === 'console') {
+      // Retro handheld game console miniature!
+      boxPart(0, 0.0, 0, 0.30, 0.44, 0.11, paintGloss);
+      boxPart(0, 0.095, 0.058, 0.235, 0.175, 0.014, darkMetal); // screen bezel
+      boxPart(0, 0.095, 0.065, 0.185, 0.135, 0.010, screenGreen); // classic green LCD screen
+      boxPart(-0.078, -0.085, 0.062, 0.082, 0.026, 0.018, darkMetal); // D-pad horiz
+      boxPart(-0.078, -0.085, 0.062, 0.026, 0.082, 0.018, darkMetal); // D-pad vert
+      cylPart(0.055, -0.098, 0.064, 0.024, 0.024, 0.018, trimGloss, Math.PI / 2); // B button
+      cylPart(0.105, -0.068, 0.064, 0.024, 0.024, 0.018, trimGloss, Math.PI / 2); // A button
+    }
+    if (k === 'walkman') {
+      // Cobalt-blue brushed metal cassette Walkman with twin reels & mini headphones!
+      boxPart(0, -0.01, 0, 0.30, 0.38, 0.115, paintGloss);
+      boxPart(-0.105, -0.01, 0.005, 0.095, 0.385, 0.12, trimGloss); // silver accent stripe
+      boxPart(0.035, 0.015, 0.062, 0.165, 0.215, 0.012, darkMetal); // cassette window
+      for (const ry of [-0.04, 0.065]) {
+        cylPart(0.035, ry, 0.068, 0.032, 0.032, 0.010, chrome, Math.PI / 2); // cassette reels
+      }
+      for (let bx = 0; bx < 3; bx++) boxPart(-0.06 + bx * 0.06, 0.195, 0, 0.042, 0.032, 0.042, chrome); // top transport keys
+    }
+    if (k === 'espresso') {
+      // Retro crimson Italian espresso machine with chrome group head & tiny white cup!
+      boxPart(0, 0.01, -0.04, 0.32, 0.38, 0.24, paintGloss); // main chassis
+      boxPart(0, -0.17, 0.03, 0.33, 0.05, 0.34, chrome); // drip tray base
+      boxPart(0, 0.145, 0.075, 0.26, 0.11, 0.14, chrome); // upper chrome head
+      cylPart(0, 0.145, 0.148, 0.042, 0.042, 0.016, trimGloss, Math.PI / 2); // pressure gauge dial
+      cylPart(0, 0.065, 0.085, 0.055, 0.048, 0.048, darkMetal); // portafilter basket
+      cylPart(0.085, 0.065, 0.145, 0.016, 0.018, 0.13, darkMetal, Math.PI / 2, -0.45); // portafilter handle
+      cylPart(0, -0.095, 0.10, 0.048, 0.036, 0.075, trimGloss); // tiny ceramic espresso cup!
+    }
+  }
+
   // ===== UGC / AI PLUSH CREATOR CUSTOMIZATION LAYER =====
   if (d.custom) {
     const c = d.custom;
@@ -1575,7 +1700,8 @@ export function makePlush(d) {
     ell(0, headY - 0.042, faceZ - 0.045, 0.138, 0.084, 0.064, milk);
   }
 
-  // ===== RAYCASTED EXPRESSIVE FACE (Glossy safety eyes, double catchlights, soft blush, embroidered smile) =====
+  // ===== RAYCASTED EXPRESSIVE FACE (skip for hard-surface scale models!) =====
+  if (!isModel) {
   const ex = k === 'snail' ? 0.145 : 0;
   g.updateMatrixWorld(true);
   const faceParts = g.children.filter(
@@ -1693,6 +1819,7 @@ export function makePlush(d) {
   // Little sewn cloth tush tag on flank (signature handcrafted plush touch!)
   const tag = ell(0.245, -0.195, -0.025, 0.046, 0.068, 0.010, milk, -0.45);
   tag.rotation.y = 0.58;
+  }
 
   g.userData.dispose = () => {
     made.forEach((m) => m.dispose());
