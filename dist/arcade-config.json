@@ -1,0 +1,16 @@
+{
+  "preset": "arcade",
+  "clawPower": 0.72,
+  "sweetSpot": 0.84,
+  "carryShake": 0.30,
+  "tapJitter": 0.065,
+  "rarityWeight": 0.10,
+  "pityCycle": 6,
+  "luckStep": 0.042,
+  "shinyRate": 0.07,
+  "initialCoins": 20,
+  "dailyGiftBase": 5,
+  "refillCoins": 10,
+  "ugcEndpoint": "",
+  "ugcModel": "gpt-4o-mini"
+}

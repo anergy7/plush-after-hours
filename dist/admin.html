@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机台运营管理后台 · 眠爪俱乐部</title>
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<style>
+:root{--bg:#0a0908;--card:#15130f;--line:rgba(217,183,122,.18);--line-hi:rgba(217,183,122,.42);--gold:#d9b77a;--gold-hi:#f3e0b6;--ink:#1b150c;--text:#f4ede1;--muted:#a99f8e;--mint:#a9e8c8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg);color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 60px;max-width:940px;margin-inline:auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+h1{margin:4px 0 0;font-family:"Songti SC",Georgia,serif;font-size:28px;letter-spacing:.04em}
+.eyebrow{font-size:10px;letter-spacing:.28em;color:var(--gold);margin:0}
+a.back,button{font:inherit;cursor:pointer;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;border:1px solid var(--line-hi);background:#201c15;color:var(--gold-hi);text-decoration:none;transition:.18s}
+button:hover,a.back:hover{border-color:var(--gold);background:#2c261c}
+button.primary{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--ink);border-color:var(--gold)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.metric small{display:block;font-size:11px;color:var(--muted);letter-spacing:.08em}
+.metric strong{display:block;font-family:"Songti SC",Georgia,serif;font-size:30px;color:var(--gold-hi);margin-top:4px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.presets span{font-size:12px;color:var(--muted);margin-right:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.panel h2{margin:0 0 14px;font-size:15px;letter-spacing:.08em;color:var(--gold)}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.field label b{color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.field small{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=text],input[type=password],input[type=number]{width:100%;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:#0d0b09;color:var(--text);font:inherit;font-size:13px}
+.bar-actions{position:sticky;bottom:12px;margin-top:22px;padding:12px 16px;border-radius:999px;background:rgba(20,17,13,.92);backdrop-filter:blur(12px);border:1px solid var(--line-hi);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+#msg{font-size:12.5px;color:var(--mint)}
+pre{background:#0d0b09;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;overflow:auto;color:#dfd5c5;margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <div><p class="eyebrow">ARCADE OPERATOR CONSOLE</p><h1>机台参数与 AI 工坊管理后台</h1></div>
+  <a class="back" href="./">← 返回机台实测</a>
+</header>
+
+<section class="metrics" aria-live="polite">
+  <div class="metric"><small>预计综合抓中率（含保底）</small><strong id="mOverall">--%</strong></div>
+  <div class="metric"><small>平均出货所需爪数</small><strong id="mClaws">-- 爪</strong></div>
+  <div class="metric"><small>随手点抓单爪率</small><strong id="mCasual">--%</strong></div>
+  <div class="metric"><small>精准微调单爪率</small><strong id="mPrecise">--%</strong></div>
+</section>
+
+<div class="presets">
+  <span>一键难度预设：</span>
+  <button type="button" data-preset="arcade">街机标准（推荐 ~32%）</button>
+  <button type="button" data-preset="casual">治愈休闲（~55%）</button>
+  <button type="button" data-preset="hardcore">商用严苛（~18%）</button>
+</div>
+
+<div class="grid">
+  <section class="panel">
+    <h2>01 · 抓爪物理与出货概率控制</h2>
+    <div class="field"><label><span>抓爪基础电磁抓力 (clawPower)</span><b id="v_clawPower"></b></label><input id="clawPower" type="range" min="0.40" max="1.30" step="0.02"><small>控制三爪硅胶指尖的最大摩擦承载上限。数值越低，重娃娃越容易在提拉途中滑脱。</small></div>
+    <div class="field"><label><span>对准甜区半径系数 (sweetSpot)</span><b id="v_sweetSpot"></b></label><input id="sweetSpot" type="range" min="0.50" max="1.30" step="0.02"><small>越小越要求玩家对准娃娃正中心并旋转三爪卡住肩部。</small></div>
+    <div class="field"><label><span>平移颠簸脱爪率 (carryShake)</span><b id="v_carryShake"></b></label><input id="carryShake" type="range" min="0" max="0.80" step="0.02"><small>天车向取偶口移动时的惯性晃动脱爪系数，营造“快到洞口掉了”的真实街机心跳感。</small></div>
+    <div class="field"><label><span>点选瞄准视差偏移 (tapJitter)</span><b id="v_tapJitter"></b></label><input id="tapJitter" type="range" min="0" max="0.16" step="0.005"><small>点击屏幕娃娃时的自然落点偏差（米），引导玩家用方向键微调而不能无脑百发百中。</small></div>
+    <div class="field"><label><span>稀有角色配重难度 (rarityWeight)</span><b id="v_rarityWeight"></b></label><input id="rarityWeight" type="range" min="0" max="0.25" step="0.01"><small>稀有/传说/IP 主角配重更沉，需要更准的落点或更高幸运值才能抓稳。</small></div>
+  </section>
+
+  <section class="panel">
+    <h2>02 · 保底算法、闪光与金币经济</h2>
+    <div class="field"><label><span>强力爪保底局数 (pityCycle)</span><b id="v_pityCycle"></b></label><input id="pityCycle" type="range" min="0" max="20" step="1"><small>连续未抓中达到该局数时触发一次满电压强力爪（设为 0 则关闭保底）。</small></div>
+    <div class="field"><label><span>未中幸运补偿步进 (luckStep)</span><b id="v_luckStep"></b></label><input id="luckStep" type="range" min="0" max="0.10" step="0.005"><small>每次未中为幸运槽增加的抓力补偿。</small></div>
+    <div class="field"><label><span>闪光款刷新概率 (shinyRate)</span><b id="v_shinyRate"></b></label><input id="shinyRate" type="range" min="0" max="0.30" step="0.01"><small>机台内刷出金色闪光稀有变体的概率。</small></div>
+    <div class="field"><label><span>新玩家初始金币</span><b id="v_initialCoins"></b></label><input id="initialCoins" type="number" min="1" max="999"></div>
+    <div class="field"><label><span>每日签到基础金币</span><b id="v_dailyGiftBase"></b></label><input id="dailyGiftBase" type="number" min="1" max="100"></div>
+    <div class="field"><label><span>零币免费补币数</span><b id="v_refillCoins"></b></label><input id="refillCoins" type="number" min="1" max="100"></div>
+  </section>
+
+  <section class="panel" style="grid-column:1/-1">
+    <h2>03 · AI 造娃工坊大模型 API 配置（UGC）</h2>
+    <div class="grid">
+      <div class="field"><label><span>OpenAI 兼容接口地址 (ugcEndpoint)</span></label><input id="ugcEndpoint" type="text" placeholder="例如 https://api.openai.com/v1/chat/completions 或自有后端代理"><small>留空时工坊将使用内置本地语义引擎即时生成 3D 娃娃，无需密钥即可体验。</small></div>
+      <div class="field"><label><span>模型名称 (ugcModel)</span></label><input id="ugcModel" type="text" placeholder="gpt-4o-mini / gemini-2.5-flash / deepseek-chat"></div>
+      <div class="field"><label><span>测试 API Key（可选，生产环境建议走后端无密代理）</span></label><input id="ugcApiKey" type="password" placeholder="sk-..."></div>
+    </div>
+    <pre id="jsonOut"></pre>
+  </section>
+</div>
+
+<div class="bar-actions">
+  <span id="msg">修改滑块可实时预览出货率模型。</span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="reset">恢复默认</button>
+    <button type="button" id="exportJson">下载 arcade-config.json</button>
+    <button type="button" id="save" class="primary">保存配置并生效</button>
+  </div>
+</div>
+
+<script type="module">
+import {PRESETS,loadConfig,saveConfig,resetConfig,sanitizeConfig,estimateCatchRate} from './config.js';
+const $=id=>document.getElementById(id);
+const keys=['clawPower','sweetSpot','carryShake','tapJitter','rarityWeight','pityCycle','luckStep','shinyRate','initialCoins','dailyGiftBase','refillCoins','ugcEndpoint','ugcModel','ugcApiKey'];
+
+function readForm(){
+ const o={};
+ for(const k of keys)o[k]=$(k).value;
+ return sanitizeConfig(o);
+}
+function fillForm(cfg){
+ for(const k of keys){$(k).value=cfg[k];const v=$('v_'+k);if(v)v.textContent=k==='shinyRate'?Math.round(cfg[k]*100)+'%':k==='pityCycle'?(cfg[k]?cfg[k]+' 爪':'关闭'):cfg[k]}
+ updateMetrics(cfg);
+}
+function updateMetrics(cfg){
+ for(const k of keys){const v=$('v_'+k);if(v)v.textContent=k==='shinyRate'?Math.round(cfg[k]*100)+'%':k==='pityCycle'?(cfg[k]?cfg[k]+' 爪':'关闭'):cfg[k]}
+ const est=estimateCatchRate(cfg);
+ $('mOverall').textContent=est.overallPct+'%';
+ $('mClaws').textContent=est.avgClaws+' 爪';
+ $('mCasual').textContent=est.casualPct+'%';
+ $('mPrecise').textContent=est.precisePct+'%';
+ const pub={...cfg};delete pub.ugcApiKey;
+ $('jsonOut').textContent=JSON.stringify(pub,null,2);
+}
+fillForm(loadConfig());
+for(const k of keys)$(k).addEventListener('input',()=>updateMetrics(readForm()));
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
+ const cur=readForm();
+ fillForm(sanitizeConfig({...cur,...PRESETS[b.dataset.preset]}));
+ $('msg').textContent='已载入预设，点击「保存配置并生效」应用到机台。';
+}));
+$('save').addEventListener('click',()=>{
+ const saved=saveConfig(readForm());fillForm(saved);
+ $('msg').textContent='✓ 配置已保存！现在返回机台即可按新概率游玩。';
+});
+$('reset').addEventListener('click',()=>{
+ fillForm(resetConfig());
+ $('msg').textContent='已恢复街机标准默认参数。';
+});
+$('exportJson').addEventListener('click',()=>{
+ const pub=readForm();delete pub.ugcApiKey;
+ const blob=new Blob([JSON.stringify(pub,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='arcade-config.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+</script>
+</body>
+</html>

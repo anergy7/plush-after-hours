@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0908"><meta name="description" content="眠爪俱乐部：七间深夜街机店，五十六位原创与名著毛绒住客，支持 AI 造娃工坊。"><title>眠爪俱乐部 · Plush After Hours</title>
+<meta property="og:type" content="website"><meta property="og:url" content="https://anergy7.github.io/plush-after-hours/"><meta property="og:title" content="眠爪俱乐部 · 免费 3D 抓娃娃"><meta property="og:description" content="七间深夜街机店，五十六位原创与三国水浒毛绒住客，还能用 AI 创造专属娃娃。"><meta property="og:image" content="https://anergy7.github.io/plush-after-hours/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://anergy7.github.io/plush-after-hours/og-image.png">
+<link rel="icon" href="./icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="眠爪俱乐部">
+<link rel="stylesheet" href="./style.css"></head>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="bar">
+ <a class="logo" href="./" aria-label="Plush After Hours"><span class="logoicon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="12" r="4.2" fill="currentColor"/><path d="M12.4 14.2 7.6 20.5l2.6 4.8M19.6 14.2l4.8 6.3-2.6 4.8M16 16.2v6.6l-1.8 3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logotext"><b data-i="title">眠爪俱乐部</b><small>PLUSH AFTER HOURS</small></span></a>
+ <div class="bartools"><button id="workshopBtn" class="album-btn"><span class="cab-icon" aria-hidden="true">✦</span><span data-i="workshop" class="album-label">造娃工坊</span></button><button id="sound" class="icon-btn" aria-label="声音" title="声音">♪</button><button id="lang" class="icon-btn" aria-label="Switch language">EN</button><button id="album" class="album-btn"><span class="cab-icon" aria-hidden="true">❖</span><span data-i="collection" class="album-label">收藏柜</span><b id="count">0/56</b></button></div>
+</header>
+<main>
+<section class="intro"><p class="eyebrow"><i></i><span data-i="open">深夜营业</span><span class="slash">/</span><span>EST. 00:00</span></p><h1 data-i="title">眠爪俱乐部<span>.</span></h1><p data-i="tag">今天，也带一只毛绒回家。</p></section>
+<div class="game">
+ <section class="left">
+  <div class="scene-shell">
+   <div id="machine" role="region" aria-label="3D claw machine"></div>
+   <div class="scene-vignette" aria-hidden="true"></div>
+   <div class="scene-top"><span id="themeCode">MACHINE 01</span><span class="live"><i></i><span data-i="live">营业中</span></span></div>
+   <div id="aimTarget" class="aim-target" hidden><img id="aimImg" alt=""><div><b id="aimName"></b><small id="aimMeta"></small></div></div>
+   <div id="aimHint" class="scene-hint"><span>⤢</span> <span data-i="viewHint">拖动观察 · 双指缩放</span></div>
+   <div class="view-controls"><button id="view" title="切换视角" aria-label="切换视角">◈</button><button id="homeView" title="重置视角" aria-label="重置视角">↺</button></div>
+   <div id="result" role="status" aria-live="polite" hidden></div>
+   <div id="toasts" class="toasts" aria-live="polite"></div>
+   <div id="coach" class="coach" hidden><span></span></div>
+   <div id="error" hidden data-i="webgl">当前浏览器未能启动 3D，请在支持 WebGL 2 的浏览器打开。</div>
+  </div>
+  <nav id="themes" class="themes" aria-label="机台"></nav>
+ </section>
+ <aside class="console">
+  <div class="console-top"><div class="eyebrow"><i></i> <span data-i="machineLabel">当前机台</span></div><div id="themeNumber">01 / 07</div></div>
+  <h2 id="themeName">月光旅店</h2><div id="themeStory">月亮下班以后，小动物在这里留宿。</div>
+  <section id="mission" hidden aria-live="polite"><img id="goalArt" alt=""><div><small data-i="challengeTitle"></small><strong id="goalName"></strong><span id="missionText"></span></div><div class="mission-actions"><button id="copyQuest" data-i="copyQuest"></button><button id="retry" data-i="retry" hidden></button><a id="lobby" href="./" data-i="lobby"></a></div></section>
+  <div id="invalid" hidden role="alert"><span data-i="invalid"></span> <a href="./" data-i="lobby"></a></div>
+  <div class="hud">
+   <div class="coins"><span class="coin-mark" aria-hidden="true">✦</span><div><span data-i="balance">金币余额</span><strong id="balance">20</strong></div><button id="refill" data-i="refill" hidden>补充 10</button><span class="free" data-i="free">免费游玩</span></div>
+   <div id="luck" class="luck" hidden><b></b><span class="pips"></span></div>
+  </div>
+  <button id="gift" class="gift" hidden></button>
+  <div class="controller">
+   <div class="deck"><div class="deckhead"><span data-i="align">对准玩偶</span><small>01 — AIM</small></div><div class="move-deck"><div class="pad" role="group" aria-label="移动抓爪"><button class="up" data-move="up" aria-label="向里">▲︎</button><button class="leftbtn" data-move="left" aria-label="向左">◀︎</button><span class="center-dot"></span><button class="rightbtn" data-move="right" aria-label="向右">▶︎</button><button class="down" data-move="down" aria-label="向外">▼︎</button></div><div class="turn"><button id="rotateLeft" aria-label="逆时针旋转">↶</button><button id="rotateRight" aria-label="顺时针旋转">↷</button><small data-i="rotate">旋转抓爪</small></div></div></div>
+   <button id="grab" class="grab" disabled><span class="grab-ring" aria-hidden="true">◎</span><b data-i="grab">放下抓爪</b><small data-i="cost">1 金币</small></button>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"><i></i><span>加载机台…</span></div>
+  <button id="createQuest" data-i="createQuest"></button>
+  <div class="keyboard" data-i="keys">方向键 / WASD 移动 · Q/E 旋转 · 空格抓取</div>
+ </aside>
+</div>
+<footer><span>DESIGNED FOR KIND NIGHTS</span><span data-i="local">本地存档 · 不涉及真实货币</span><div class="foot-links"><a href="./admin.html" class="admin-link" data-i="admin">管理后台</a><button id="share" data-i="share">分享游戏</button></div></footer>
+</main>
+<dialog id="collection"><div class="modal"><div class="sheet-handle" aria-hidden="true"></div><div class="modal-top"><div><div class="eyebrow">THE PLUSH ARCHIVE</div><h2 data-i="collection">收藏柜</h2></div><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div><div class="tabs"><button id="owned" data-i="owned">我的收藏</button><button id="dex" data-i="dex">完整图鉴</button><span id="progress">0 / 56</span><button id="cardExport" data-i="card">下载收藏卡</button></div><div id="cardPreview" hidden><img id="cardArt" alt=""><a id="cardSave" download="plush-after-hours-collection.png" data-i="saveCard">保存 PNG</a></div><div id="sets" class="sets"></div><div id="grid"></div></div></dialog>
+<dialog id="workshop"><div class="modal"><div class="sheet-handle" aria-hidden="true"></div><div class="modal-top"><div><div class="eyebrow">AI PLUSH ATELIER</div><h2 data-i="workshop">造娃工坊</h2></div><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>
+ <p class="ws-desc" id="wsDesc">输入一句话设定，AI 将为你生成专属 3D 毛绒角色并投进当前娃娃机亲自抓取（可在管理后台配置大模型 API）。</p>
+ <div class="ws-prompts">
+  <button type="button" data-prompt="穿紫色披风拿奶茶的傲娇橘猫">披风奶茶傲娇橘猫</button>
+  <button type="button" data-prompt="戴皇冠持宝剑的小白龙少年">皇冠宝剑小白龙</button>
+  <button type="button" data-prompt="穿天蓝POLO衫打游戏的开心柴犬">POLO衫电竞柴犬</button>
+  <button type="button" data-prompt="头戴小花披斗篷的粉兔女侠">簪花斗篷粉兔侠</button>
+ </div>
+ <div class="ws-form"><input id="ugcInput" type="text" maxlength="60" placeholder="描述物种、主色、穿搭、手持物与性格…"><button type="button" id="ugcGen" class="ugc-primary">✦ 生成 3D 娃娃</button></div>
+ <div id="ugcCard" class="ugc-card" hidden>
+  <img id="ugcImg" alt="">
+  <div><small id="ugcTag">AI CO-CREATION</small><strong id="ugcName"></strong><p id="ugcBio"></p><button type="button" id="ugcSpawn" class="ugc-primary">投入当前娃娃机开抓！</button></div>
+ </div>
+</div></dialog>
+<script type="module" src="./app.js"></script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script>
+</body></html>

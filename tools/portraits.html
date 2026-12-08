@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Portrait renderer</title>
+<style>body{background:#181614;color:#eee;font:14px sans-serif;padding:16px}img{background:repeating-conic-gradient(#333 0 25%,#262626 0 50%) 0 0/16px 16px;margin:4px;border-radius:12px}</style></head>
+<body>
+<p id="msg">Rendering portraits…</p>
+<div id="out"></div>
+<script type="module">
+import * as T from '../dist/vendor/three.module.min.js';
+import {stuffedToy} from '../dist/plush.js';
+import {toys} from '../dist/catalog.js';
+import {studio} from '../dist/cabinet-art.js';
+const ids=(new URLSearchParams(location.search).get('ids')||'30,31,32,33,34,35,36,37,38,39').split(',').map(Number);
+const S=512,r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+r.setSize(S,S);r.setPixelRatio(1);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.14;r.setClearColor(0,0);
+const scene=new T.Scene();scene.environment=studio(r);scene.environmentIntensity=.95;
+scene.add(new T.HemisphereLight(0xfff5e8,0x7d6c7e,1.18));
+const key=new T.DirectionalLight(0xffeed9,2.5);key.position.set(-1.8,2.8,3.2);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.01;scene.add(key);
+const rim=new T.DirectionalLight(0xffe7c2,1.7);rim.position.set(2.4,1.8,-2.2);scene.add(rim);
+const fill=new T.DirectionalLight(0xdfe8ff,.85);fill.position.set(1.8,.4,2.6);scene.add(fill);
+const cam=new T.PerspectiveCamera(26,1,.1,20);
+const out=document.getElementById('out'),payload={};
+for(const id of ids){
+ const o=stuffedToy(toys[id]);o.rotation.y=-.26;o.rotation.x=.05;scene.add(o);
+ const box=new T.Box3().setFromObject(o),c=box.getCenter(new T.Vector3()),sz=box.getSize(new T.Vector3());
+ const dist=Math.max(sz.x,sz.y)*1.06/(2*Math.tan(T.MathUtils.degToRad(13)));
+ cam.position.set(c.x+dist*.14,c.y+dist*.15,c.z+dist);cam.lookAt(c);
+ r.render(scene,cam);const url=r.domElement.toDataURL('image/png');payload[id]=url;
+ const im=new Image();im.src=url;im.width=190;im.title=id;out.append(im);scene.remove(o);
+}
+try{
+ const res=await fetch('/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+ document.getElementById('msg').textContent=res.ok?'SAVED_ALL_10':'SAVE_HTTP_'+res.status;
+}catch(e){document.getElementById('msg').textContent='SAVE_ERR_'+e.message}
+document.body.dataset.ready='1';
+</script></body></html>
