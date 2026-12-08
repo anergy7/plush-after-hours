@@ -25,7 +25,7 @@ export async function catchCard({d,theme,lang,shiny,owned,total,host}){
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  backdrop(x,W,H,theme);
  x.textAlign='center';x.fillStyle='#f7c9bc';x.font='700 26px '+FONT;
- x.fillText('✦  P L U S H   A F T E R   H O U R S  ✦',W/2,118);
+ x.fillText('✦  C L A W   T O G E T H E R  ✦',W/2,118);
  x.fillStyle='#d8cde6';x.font='600 30px '+FONT;
  x.fillText((lang?'MACHINE ':'机台 ')+theme[0]+' · '+theme[lang?2:1],W/2,170);
  // Polaroid frame.
@@ -46,7 +46,7 @@ export async function catchCard({d,theme,lang,shiny,owned,total,host}){
  x.fillText(lang?'Caught one!':'我抓到啦！',W/2,1150);
  x.fillStyle='#cfc3dc';x.font='500 30px '+FONT;
  x.fillText(lang?('Collection '+owned+' / '+total):('收藏进度 '+owned+' / '+total),W/2,1202);
- x.fillStyle='#9e93b2';x.font='500 24px '+FONT;x.fillText((lang?'Plush After Hours':'眠爪俱乐部')+(host?' · '+host:''),W/2,1262);
+ x.fillStyle='#9e93b2';x.font='500 24px '+FONT;x.fillText((lang?'Claw Together':'一起抓娃娃')+(host?' · '+host:''),W/2,1262);
  return blob(c);
 }
 
@@ -64,7 +64,7 @@ export async function groupPhoto({theme,list,lang,host}){
   x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(cx,cy+sz*.43,sz*.4,20,0,0,7);x.fill();
   x.drawImage(p,cx-sz/2,cy-sz/2,sz,sz)});
  x.fillStyle='#cfc3dc';x.font='500 '+(list.length>6?22:28)+'px '+FONT;x.fillText(list.map(d=>lang?d.en:d.zh).join(' · '),W/2,990);
- x.fillStyle='#9e93b2';x.font='500 22px '+FONT;x.fillText((lang?'Plush After Hours':'眠爪俱乐部')+(host?' · '+host:''),W/2,1030);
+ x.fillStyle='#9e93b2';x.font='500 22px '+FONT;x.fillText((lang?'Claw Together':'一起抓娃娃')+(host?' · '+host:''),W/2,1030);
  return blob(c);
 }
 

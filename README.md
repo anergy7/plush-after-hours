@@ -1,6 +1,6 @@
-# 眠爪俱乐部 / Plush After Hours
+# 一起抓娃娃 / Claw Together
 
-Original portrait-first browser crane game, made for phones and desktop. No login or server is required by the game itself. Coins are fictional, replenishable and never bought with money. ChatGPT Sites hosting can separately enforce owner access.
+Original portrait-first 3D browser co-op relay crane game ("我推到洞口了，差你最后一爪！"), made for phones and desktop. No login or server is required by the game itself. Coins are fictional, replenishable and never bought with money.
 
 ## Play and build
 
