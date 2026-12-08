@@ -149,7 +149,7 @@ function makeLowerTalonGeo() {
 }
 
 export class Machine {
-  constructor(el, { onPhase, onCatch, onSound, onTarget, onCallout, casual = true, config, mode = 'light' }) {
+  constructor(el, { onPhase, onCatch, onSound, onTarget, onCallout, casual = true, config, mode = 'gallery' }) {
     this.el = el;
     this.mode = mode;
     this.casual = casual;
@@ -387,19 +387,24 @@ export class Machine {
     this.look = [{ ...HOME }, { theta: -0.62, phi: 0.36, zoom: 1.04 }, { theta: 0.07, phi: 0.88, zoom: 1.1 }][this.viewIdx];
   }
 
-  // Light mode = bright blind-box boutique; night mode = warm midnight arcade parlor.
+  // Gallery = neutral Pop Mart studio; light = pastel boutique; night = warm midnight arcade parlor.
   applyBackdrop(t = themes[this.index ?? 0]) {
-    const light = this.mode !== 'night';
-    const fogCol = light ? new T.Color(t[4]).lerp(new T.Color(0xfff6ef), 0.85) : new T.Color(t[6]).lerp(new T.Color(0x584b55), 0.55);
+    const night = this.mode === 'night';
+    const neutral = this.mode === 'gallery';
+    const fogCol = night
+      ? new T.Color(t[6]).lerp(new T.Color(0x584b55), 0.55)
+      : neutral
+        ? new T.Color(0xf3f4f7)
+        : new T.Color(t[4]).lerp(new T.Color(0xfff6ef), 0.85);
     this.scene.fog = new T.Fog(fogCol, 7, 18);
-    const room = light ? lightRoom(t) : arcadeRoom(t);
+    const room = night ? arcadeRoom(t) : lightRoom(t, neutral);
     this.scene.userData.room = room;
     if (!this.gl.software) {
       this.roomTex?.dispose();
       this.roomTex = new T.CanvasTexture(room);
       this.roomTex.colorSpace = T.SRGBColorSpace;
       this.scene.background = this.roomTex;
-      this.gl.toneMappingExposure = light ? 1.16 : 1.09;
+      this.gl.toneMappingExposure = night ? 1.09 : 1.16;
     }
   }
   setMode(mode) {

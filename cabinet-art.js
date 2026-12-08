@@ -496,13 +496,13 @@ function mixHex(a, b, f) {
   const ch = (s) => Math.round(((pa >> s) & 255) * (1 - f) + ((pb >> s) & 255) * f);
   return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
 }
-export function lightRoom(t) {
+export function lightRoom(t, neutral = false) {
   const c = canvas(1000, 660);
   const x = c.getContext('2d');
-  const accent = t[4];
+  const accent = neutral ? '#e8e8ee' : t[4];
   const wall = x.createLinearGradient(0, 0, 0, 470);
-  wall.addColorStop(0, mixHex(accent, '#fffaf6', 0.80));
-  wall.addColorStop(1, mixHex(accent, '#fff3ea', 0.90));
+  wall.addColorStop(0, neutral ? '#f7f7f9' : mixHex(accent, '#fffaf6', 0.80));
+  wall.addColorStop(1, neutral ? '#eef0f4' : mixHex(accent, '#fff3ea', 0.90));
   x.fillStyle = wall;
   x.fillRect(0, 0, 1000, 470);
   // Arched display niches
