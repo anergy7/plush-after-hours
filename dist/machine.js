@@ -375,6 +375,12 @@ export class Machine {
     this.look = { ...HOME };
     this.viewIdx = 0;
   }
+  // Cinematic opening: camera sweeps in from a high side angle and settles on the cabinet.
+  playIntro() {
+    this.curLook = { theta: 0.92, phi: 0.66, zoom: 0.74 };
+    this.curCenter.set(0.35, 1.35, 0);
+    this.intro = 1;
+  }
   cycleView() {
     this.viewIdx = ((this.viewIdx || 0) + 1) % 3;
     this.look = [{ ...HOME }, { theta: -0.62, phi: 0.36, zoom: 1.04 }, { theta: 0.07, phi: 0.88, zoom: 1.1 }][this.viewIdx];
@@ -898,7 +904,7 @@ export class Machine {
       shadow.userData.dispose = () => shadow.material.dispose();
     }
     if (sparkles) o.add(sparkles);
-    this.toys.push({ d, o, b, scale, shadow, shiny, sparkles, squash: 0, squashVel: 0, prevVy: 0 });
+    this.toys.push({ d, o, b, scale, shadow, shiny, sparkles, squash: 0, squashVel: 0, prevVy: 0, eyes: o.userData.eyes || [], eyeOpen: 1, blinkIn: 1.5 + Math.random() * 3.5, blinkT: 0 });
   }
 
   buildClaw(t) {
@@ -1898,6 +1904,27 @@ export class Machine {
       q.squash = clamp(q.squash + q.squashVel * dt, -0.22, 0.22);
 
       const isAimed = q === this.aimedRef && this.phase === 'ready';
+      // Living eyes: idle blinks, wide-eyed when targeted, squeezed shut while dangling from the claw.
+      if (q.eyes.length) {
+        let target = 1;
+        if (q === this.held) target = 0.12;
+        else if (isAimed) target = 1.22;
+        if (q.blinkT > 0) {
+          q.blinkT -= dt;
+          target = Math.min(target, 0.08);
+        } else if (q !== this.held) {
+          q.blinkIn -= dt;
+          if (q.blinkIn <= 0) {
+            q.blinkT = 0.13;
+            q.blinkIn = 2.2 + Math.random() * 4.2;
+          }
+        }
+        q.eyeOpen = mix(q.eyeOpen, target, clamp(dt * 22, 0, 1));
+        for (const e of q.eyes) {
+          if (e.kind === 'bead') e.mesh.scale.y = e.sy * q.eyeOpen;
+          else e.mesh.visible = q.eyeOpen > 0.45;
+        }
+      }
       const breath = isAimed ? Math.sin(this.settle * 8.4) * 0.032 : Math.sin(this.settle * 2.2 + q.scale * 31) * 0.007;
       const sq = q.squash + breath;
       q.o.position.copy(q.b.position);
@@ -1991,7 +2018,9 @@ export class Machine {
       }
     }
 
-    const camAlpha = clamp(1 - Math.exp(-dt * (userDragging ? 22 : 8.5)), 0, 1);
+    const introSlow = this.intro > 0;
+    if (introSlow) this.intro = Math.max(0, this.intro - dt / 2.6);
+    const camAlpha = clamp(1 - Math.exp(-dt * (userDragging ? 22 : introSlow ? 2.1 : 8.5)), 0, 1);
     this.curLook.theta = mix(this.curLook.theta, this.look.theta, camAlpha);
     this.curLook.phi = mix(this.curLook.phi, this.look.phi, camAlpha);
     this.curLook.zoom = mix(this.curLook.zoom, this.look.zoom + actionZoom, camAlpha);

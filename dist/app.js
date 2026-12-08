@@ -273,7 +273,13 @@ function result(d,info={}){
  actions.append(share);
  const stamp=document.createElement('i');stamp.className='stamp';stamp.textContent=info.shiny?'SHINY':d.ugc?'UGC':isNew?'NEW':'';
  const bio=document.createElement('p');bio.className='bio';bio.textContent=d.ugc?(d.bio||''):(bios[d.id]?.[data.lang]??'');
- r.replaceChildren(stamp,im,h,line,bio,actions);r.hidden=false;clearTimeout(resultTimer);resultTimer=setTimeout(()=>{r.hidden=true},7000);
+ r.style.setProperty('--rc',info.shiny?'#ffe08a':(rarity[d.level]||rarity[0])[2]);r.classList.toggle('epic',d.level>=2||!!info.shiny);
+ const rays=document.createElement('div');rays.className='rays';rays.setAttribute('aria-hidden','true');
+ const tier=document.createElement('div');tier.className='tier';{const [rz,re]=rarity[d.level]||rarity[0];tier.textContent='★'.repeat(d.level+1)+'  '+(data.lang?re.toUpperCase():rz+' · '+re.toUpperCase());}
+ const serial=document.createElement('div');serial.className='serial';serial.textContent=d.ugc?'UGC · ONE OF ONE':'No.'+String(d.id+1).padStart(3,'0')+' · '+(data.lang?'SHELF ':'收藏 ')+count()+' / '+TOTAL;
+ r.replaceChildren(rays,stamp,im,tier,h,line,serial,bio,actions);r.hidden=false;clearTimeout(resultTimer);resultTimer=setTimeout(()=>{r.hidden=true},d.level>=2||info.shiny?9000:7000);
+ r.classList.remove('reveal');void r.offsetWidth;r.classList.add('reveal');
+ {const flash=document.createElement('div');flash.className='catch-flash';flash.style.setProperty('--rc',info.shiny?'#ffe08a':(rarity[d.level]||rarity[0])[2]);r.parentElement.append(flash);setTimeout(()=>flash.remove(),900);}
  let i=0;const colors=info.shiny?['#ffd36b','#fff3c4','#ffe08a','#ffffff']:['#f3e0b6','#d9b77a','#fff8e8','#b48a4f'],nSpark=info.shiny||isNew?34:20;for(;i<nSpark;i++){
   const a=i/nSpark*Math.PI*2,span=document.createElement('span');span.className='spark';
   span.style.cssText='--dx:'+Math.round(Math.cos(a)*(64+Math.random()*98))+'px;--dy:'+Math.round(Math.sin(a)*94-22)+'px;--spin:'+Math.round(Math.random()*540-270)+'deg;--c:'+colors[i%4];r.parentElement.append(span);setTimeout(()=>span.remove(),950);
@@ -300,6 +306,10 @@ try{
  machine=new Machine($('machine'),{casual:!run,config:opConfig,onPhase:setPhase,onCatch:result,onSound:tone,onCallout:showCallout,onTarget:(d,strong,shiny)=>{aimedToy=d;aimedStrong=strong;aimedShiny=!!shiny;updateAimBadge();if(data.coach)updateMoney();}});
  machine.setTheme(current,config?.seed,relayConfig);if(run)event('challenge_open');if(relayRun)event('relay_open');$('machine').addEventListener('lost3d',()=>{$('error').hidden=false;$('grab').disabled=true});
  notify(run?'aimGoal':relayRun?'relayGoal':data.coins?'ready':'none');updateMoney();updateAimBadge();
+ {const curtain=$('curtain');
+  if(curtain&&!run&&!relayRun){curtain.addEventListener('click',()=>{unlockAudio();tone('coin');machine?.playIntro();},{once:true});}
+  else{curtain?.remove();machine?.playIntro();}}
+ (function perfectLoop(){const g=$('grab');if(g&&machine)g.classList.toggle('perfect',!!machine.perfectReady&&machine.phase==='ready'&&!g.disabled);requestAnimationFrame(perfectLoop);})();
  // Optional server-deployed arcade-config.json override (if present and no local admin override)
  fetch('./arcade-config.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&!localStorage.getItem('plush-after-hours:admin:v1')){opConfig=sanitizeConfig(j);if(machine&&!run)machine.cfg={...opConfig}}}).catch(()=>{});
 }catch(e){console.error(e);$('error').hidden=false;notify('webgl');}
@@ -321,7 +331,7 @@ q('[data-move]').forEach(b=>{
 const mapping={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 const flashBtn=(el)=>{if(!el)return;el.classList.add('pressed');setTimeout(()=>el.classList.remove('pressed'),140)};
 window.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.altKey||e.metaKey||$('collection').open||$('workshop')?.open||!machine)return;
+ if(e.ctrlKey||e.altKey||e.metaKey||$('collection').open||$('workshop')?.open||!machine||($('curtain')&&!$('curtain').classList.contains('open')))return;
  if(['INPUT','TEXTAREA'].includes(e.target?.tagName))return;
  if(e.code==='Space'&&['BUTTON','A','INPUT'].includes(e.target?.tagName))return;
  const d=mapping[e.code];if(d){e.preventDefault();unlockAudio();if(!e.repeat)machine.nudge(d,.08);machine.moving.add(d);document.querySelector('[data-move="'+d+'"]')?.classList.add('pressed');return;}
