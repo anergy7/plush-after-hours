@@ -1113,3 +1113,7 @@ html[data-mode=night] .bento-btn .bi-sky{color:#7dd3fc}
  #mission.stage-mission .mission-actions{flex-direction:column;gap:3px;align-items:stretch}
  #mission.stage-mission .mission-actions button,#mission.stage-mission .mission-actions a{padding:3px 7px;font-size:10px;text-align:center}
 }
+
+/* v0.16 · Global touch & text-selection lock so mobile long-press / drag never highlights text */
+html,body,button,a,img,svg,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
