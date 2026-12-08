@@ -1006,26 +1006,90 @@ html[data-mode=light] .grab-coins{background:#fff7f2;border-color:var(--line)}
 #mission.stage-mission .mission-actions button,#mission.stage-mission .mission-actions a{padding:5px 9px;font-size:11px;white-space:nowrap}
 html[data-mode=gallery] #mission.stage-mission,html[data-mode=light] #mission.stage-mission{background:rgba(255,255,255,.94)!important;border-color:var(--line-hi)!important;box-shadow:0 10px 26px -8px rgba(0,0,0,.18)}
 
-/* Desktop Right-Panel Collection Progress, Character Spotlight & Live Ops Card */
-.desk-ops{display:grid;gap:10px;margin-top:2px;min-width:0}
-.ops-row{display:flex;align-items:center;gap:10px}
-.ops-prog{flex:1;min-width:0}
-.ops-prog small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
-.ops-bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
-.ops-bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--gold);transition:width .35s ease}
-.ops-link{padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;color:var(--text);background:transparent;border:1px solid var(--line-hi)}
-.ops-link:hover{border-color:var(--gold)}
-.spot-card{display:grid;grid-template-columns:60px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
-.spot-card img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
-.spot-card b{display:block;font-family:var(--serif);font-size:15px;font-weight:800}
-.spot-card small{display:block;font-size:10.5px;color:var(--gold);margin:1px 0 4px}
-.spot-card p{margin:0;font-size:11.5px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ops-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:11px;color:var(--muted)}
-.ops-mini{padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;color:var(--gold-ink);background:var(--gold);border:0;white-space:nowrap}
-html[data-mode=gallery] .spot-card,html[data-mode=gallery] .ops-meta{background:#f4f5f7;border-color:transparent}
-html[data-mode=gallery] .spot-card small{color:#a16207}
-html[data-mode=light] .spot-card,html[data-mode=light] .ops-meta{background:#fff7f2;border-color:var(--line)}
-html[data-mode=light] .spot-card small{color:var(--gold-deep)}
+/* Desktop Right-Panel Rich Collector Dashboard: Spotlight Card + Pity Gauge + 2x2 Visual Bento */
+.console{padding:16px 18px;gap:9px}
+.ros-item{cursor:pointer;padding:6px 4px 5px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.ros-item img{width:36px;height:36px}
+.ros-item:hover{transform:translateY(-2px);border-color:var(--gold)}
+.ros-item.selected{border-color:var(--gold)!important;box-shadow:0 0 0 2px rgba(255,225,77,.45)}
+html[data-mode=night] .ros-item.selected{box-shadow:0 0 0 2px rgba(217,183,122,.45)}
+
+.desk-ops{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;justify-content:safe center;gap:9px;margin:0;min-width:0}
+.desk-ops::-webkit-scrollbar{display:none}
+.spot-card{flex:none;display:flex;flex-direction:column;gap:9px;padding:11px 12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.spot-main{display:grid;grid-template-columns:62px 1fr;gap:11px;align-items:center}
+.spot-art{width:62px;height:62px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(255,225,77,.24),rgba(255,255,255,.04) 72%);border:1px solid var(--line)}
+.spot-art img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
+.spot-info{min-width:0}
+.spot-info b{display:block;font-family:var(--serif);font-size:15px;font-weight:800;line-height:1.2}
+.spot-info small{display:inline-block;margin:3px 0 4px;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;color:var(--gold-hi);background:rgba(217,183,122,.14)}
+.spot-info p{margin:0;font-size:11px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.spot-foot{display:flex;align-items:center;gap:9px;padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;font-weight:700;color:var(--muted)}
+.spot-foot span{white-space:nowrap}
+.spot-foot em{font-style:normal;color:var(--text);font-variant-numeric:tabular-nums}
+.ops-bar{flex:1;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.ops-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--gold-hi));transition:width .35s ease}
+
+.pity-card{flex:none;display:grid;gap:6px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.pity-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;color:var(--text)}
+.pity-head em{font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;color:var(--gold-hi);background:rgba(217,183,122,.14)}
+.pity-cells{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.pity-cells i{display:block;height:6px;border-radius:999px;background:var(--line);transition:background .25s ease,box-shadow .25s ease}
+.pity-cells i.on{background:var(--gold);box-shadow:0 0 10px rgba(255,225,77,.55)}
+.pity-card.full{border-color:var(--gold)}
+
+.desk-bento{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bento-btn{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:14px;text-align:left;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--text);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.bento-btn:hover{transform:translateY(-1px);border-color:var(--gold);box-shadow:0 8px 18px -8px rgba(0,0,0,.2)}
+.bento-btn .b-ico{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:16px}
+.bento-btn .bi-amber{background:rgba(255,210,77,.2);color:#b45309}
+.bento-btn .bi-rose{background:rgba(244,114,182,.18);color:#be185d}
+.bento-btn .bi-violet{background:rgba(167,139,250,.2);color:#6d28d9}
+.bento-btn .bi-sky{background:rgba(56,189,248,.18);color:#0369a1}
+.bento-btn span:last-child{min-width:0;display:grid;gap:1px}
+.bento-btn b{display:block;font-size:12px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bento-btn small{display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+html[data-mode=gallery] .spot-card,html[data-mode=gallery] .pity-card,html[data-mode=gallery] .bento-btn{background:#f6f7f9;border-color:rgba(24,24,27,.06)}
+html[data-mode=gallery] .spot-art{background:radial-gradient(circle at 50% 45%,#fff7cc,#fff 72%);border-color:rgba(24,24,27,.06)}
+html[data-mode=gallery] .spot-info small,html[data-mode=gallery] .pity-head em{color:#92400e;background:#fef3c7}
+html[data-mode=gallery] .ops-bar i,html[data-mode=gallery] .pity-cells i.on{background:#f5c518}
+html[data-mode=gallery] .bento-btn:hover{background:#fff;border-color:rgba(24,24,27,.16);box-shadow:0 8px 20px -10px rgba(0,0,0,.12)}
+html[data-mode=light] .spot-card,html[data-mode=light] .pity-card,html[data-mode=light] .bento-btn{background:#fff7f2;border-color:var(--line)}
+html[data-mode=light] .spot-art{background:radial-gradient(circle at 50% 45%,#ffeef3,#fff 72%);border-color:var(--line)}
+html[data-mode=light] .spot-info small,html[data-mode=light] .pity-head em{color:var(--gold-deep);background:#ffeef3}
+html[data-mode=night] .bento-btn .bi-amber{color:#fcd34d}
+html[data-mode=night] .bento-btn .bi-rose{color:#f9a8d4}
+html[data-mode=night] .bento-btn .bi-violet{color:#c4b5fd}
+html[data-mode=night] .bento-btn .bi-sky{color:#7dd3fc}
+@media (min-width:761px) and (max-height:880px){
+ .console{gap:7px;padding:12px 15px}
+ .console-head #themeStory,.keyboard{display:none}
+ .console-head h2{font-size:21px;margin:2px 0}
+ .roster{gap:5px}
+ .ros-item{padding:4px 2px 3px}
+ .ros-item img{width:28px;height:28px}
+ .ros-item span{font-size:9.5px}
+ .desk-ops{gap:6px;justify-content:flex-start}
+ .spot-card{padding:8px 10px;gap:6px}
+ .spot-main{grid-template-columns:46px 1fr;gap:8px}
+ .spot-art{width:46px;height:46px;border-radius:11px}
+ .spot-art img{width:40px;height:40px}
+ .spot-info b{font-size:13.5px}
+ .spot-info small{margin:2px 0 0;font-size:9.5px}
+ .spot-info p{display:none}
+ .spot-foot{padding-top:6px;font-size:10px}
+ .pity-card{padding:7px 10px;gap:5px}
+ .desk-bento{gap:6px}
+ .bento-btn{padding:6px 8px;gap:7px;border-radius:11px}
+ .bento-btn .b-ico{width:26px;height:26px;border-radius:8px;font-size:13px}
+ .bento-btn b{font-size:11.5px}
+ .bento-btn small{display:none}
+ .console-foot{gap:7px}
+ .pad{grid-template:repeat(3,34px)/repeat(3,34px)}
+ .turn-shell button{width:34px;height:34px}
+ .grab{height:50px}
+}
 
 @media (max-width:760px){
  .desk-ops{display:none}
