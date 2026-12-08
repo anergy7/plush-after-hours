@@ -8,7 +8,7 @@
 <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="bar">
  <a class="logo" href="./" aria-label="Claw Together"><span class="logoicon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="12" r="4.2" fill="currentColor"/><path d="M12.4 14.2 7.6 20.5l2.6 4.8M19.6 14.2l4.8 6.3-2.6 4.8M16 16.2v6.6l-1.8 3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logotext"><b data-i="title">一起抓娃娃</b><small>CLAW TOGETHER</small></span></a>
- <div class="bartools"><button id="workshopBtn" class="album-btn"><span class="cab-icon" aria-hidden="true">✦</span><span data-i="workshop" class="album-label">造娃工坊</span></button><button id="sound" class="icon-btn" aria-label="声音" title="声音">♪</button><button id="lang" class="icon-btn" aria-label="Switch language">EN</button><button id="album" class="album-btn"><span class="cab-icon" aria-hidden="true">❖</span><span data-i="collection" class="album-label">收藏柜</span><b id="count">0/64</b></button></div>
+ <div class="bartools"><button id="workshopBtn" class="album-btn"><span class="cab-icon" aria-hidden="true">✦</span><span data-i="workshop" class="album-label">造娃工坊</span></button><button id="sound" class="album-btn sound-pill" aria-label="音乐与音效" title="音乐与音效"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="album-label" id="soundLabel">音乐</span></button><button id="lang" class="icon-btn" aria-label="Switch language">EN</button><button id="album" class="album-btn"><span class="cab-icon" aria-hidden="true">❖</span><span data-i="collection" class="album-label">收藏柜</span><b id="count">0/64</b></button></div>
 </header>
 <main>
 <section class="intro"><p class="eyebrow"><i></i><span data-i="open">好友接力营业</span><span class="slash">/</span><span>CO-OP RELAY</span></p><h1 data-i="title">一起抓娃娃<span>.</span></h1><p data-i="tag">我推到洞口了，差你最后一爪！</p></section>
@@ -21,6 +21,7 @@
    <div id="aimTarget" class="aim-target" hidden><img id="aimImg" alt=""><div><b id="aimName"></b><small id="aimMeta"></small></div></div>
    <div id="aimHint" class="scene-hint"><span>⤢</span> <span data-i="viewHint">拖动观察 · 双指缩放</span></div>
    <div class="view-controls"><button id="view" title="切换视角" aria-label="切换视角">◈</button><button id="homeView" title="重置视角" aria-label="重置视角">↺</button></div>
+   <div id="callout" class="callout" aria-live="polite" hidden></div>
    <div id="result" role="status" aria-live="polite" hidden></div>
    <button id="relayPop" class="relay-pop" type="button" hidden></button>
    <div id="toasts" class="toasts" aria-live="polite"></div>
@@ -44,8 +45,8 @@
    <button id="grab" class="grab" disabled><span class="grab-ring" aria-hidden="true">◎</span><b data-i="grab">放下抓爪</b><small data-i="cost">1 金币</small></button>
   </div>
   <div class="status" id="status" role="status" aria-live="polite"><i></i><span>加载机台…</span></div>
-  <button id="relayBtn" class="relay-btn" type="button" data-i="relayCta">🤝 摇人补一爪（把当前残局甩给好友）</button>
-  <button id="createQuest" data-i="createQuest"></button>
+  <button id="relayBtn" class="relay-btn" type="button" data-i="relayCta">✦ 邀好友同台挑战这盘</button>
+  <button id="createQuest" data-i="createQuest" hidden></button>
   <div class="keyboard" data-i="keys">方向键 / WASD 移动 · Q/E 旋转 · 空格抓取</div>
  </aside>
 </div>

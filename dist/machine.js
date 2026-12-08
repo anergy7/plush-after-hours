@@ -149,11 +149,14 @@ function makeLowerTalonGeo() {
 }
 
 export class Machine {
-  constructor(el, { onPhase, onCatch, onSound, onTarget, casual = true, config }) {
+  constructor(el, { onPhase, onCatch, onSound, onTarget, onCallout, casual = true, config }) {
     this.el = el;
     this.casual = casual;
     this.cfg = casual ? { ...DEFAULT_CONFIG, ...config } : { ...TOURNAMENT_CONFIG };
     this.pityActive = false;
+    this.perfectReady = false;
+    this.perfectDrop = false;
+    this.aimedRef = null;
     this.carrySlip = false;
     this.holdNeed = casual ? 0.44 : 0.25;
     this.luck = 0;
@@ -161,6 +164,7 @@ export class Machine {
     this.onCatch = onCatch;
     this.onSound = onSound;
     this.onTarget = onTarget || (() => {});
+    this.onCallout = onCallout || (() => {});
     this.running = true;
     this.look = { ...HOME };
     this.curLook = { ...HOME };
@@ -245,6 +249,12 @@ export class Machine {
       this.chuteLight = new T.PointLight(0xffc9a8, 0.9, 2.6, 1.8);
       this.chuteLight.position.set(SLOT.x, 0.25, SLOT.z);
       this.scene.add(this.chuteLight);
+
+      // Theatrical follow-spotlight tracking the steel claw & aimed plush!
+      this.clawSpot = new T.SpotLight(0xfff1cf, 2.4, 5.2, 0.40, 0.58, 1.3);
+      this.clawSpot.position.set(0, 2.35, 0);
+      this.scene.add(this.clawSpot);
+      this.scene.add(this.clawSpot.target);
     }
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -1142,22 +1152,37 @@ export class Machine {
   spawnChuteSparks() {
     if (this.gl.software) return;
     const colors = [0xffaeac, 0xffee91, 0xa6e7df, 0xe3b6ff, 0xffffff];
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2 + Math.random() * 0.3;
-      const sp = 0.65 + Math.random() * 1.15;
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2 + Math.random() * 0.3;
+      const sp = 0.65 + Math.random() * 1.25;
       const m = new T.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 1 });
       const mesh = new T.Mesh(geometries.sphere, m);
-      mesh.scale.setScalar(0.022 + Math.random() * 0.022);
+      mesh.scale.setScalar(0.024 + Math.random() * 0.024);
       mesh.position.set(SLOT.x + (Math.random() - 0.5) * 0.35, 0.15, SLOT.z + (Math.random() - 0.5) * 0.35);
       this.cabinet.add(mesh);
       this.sparks.push({
         mesh,
         vx: Math.cos(a) * sp,
-        vy: 1.6 + Math.random() * 1.4,
+        vy: 1.7 + Math.random() * 1.5,
         vz: Math.sin(a) * sp,
         life: 0,
-        max: 0.7 + Math.random() * 0.45,
+        max: 0.75 + Math.random() * 0.45,
       });
+    }
+  }
+
+  spawnAimSparks(ax, az) {
+    if (this.gl.software || !this.cabinet) return;
+    const colors = [0xffe484, 0xfff6cf, 0x9ef5ca];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const sp = 0.45 + Math.random() * 0.55;
+      const m = new T.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 1 });
+      const mesh = new T.Mesh(geometries.sphere, m);
+      mesh.scale.setScalar(0.018 + Math.random() * 0.014);
+      mesh.position.set(ax, 0.26, az);
+      this.cabinet.add(mesh);
+      this.sparks.push({ mesh, vx: Math.cos(a) * sp, vy: 1.0 + Math.random() * 0.7, vz: Math.sin(a) * sp, life: 0, max: 0.52 });
     }
   }
 
@@ -1244,6 +1269,14 @@ export class Machine {
     this.touchSounded = false;
     this.slipSounded = false;
     this.btnPress = 1;
+    this.perfectDrop = !!(this.casual && this.lastLockStrong && this.perfectReady);
+    if (this.perfectDrop) {
+      this.onSound('perfect');
+      this.onCallout('perfect');
+      this.spawnAimSparks(this.aim.x, this.aim.z);
+    } else if (this.casual && this.pityActive) {
+      this.onCallout('power');
+    }
     this.startAt('lower');
 
     const near = this.toys.filter((q) => Math.hypot(q.b.position.x - this.aim.x, q.b.position.z - this.aim.z) < 0.39);
@@ -1288,7 +1321,8 @@ export class Machine {
     this.carrySlip = false;
     if (this.casual) {
       const power = this.cfg.clawPower ?? 0.72;
-      effGrip = (best + this.luck) * power;
+      const skillBonus = this.perfectDrop ? 0.12 : 0;
+      effGrip = (best + this.luck + skillBonus) * power;
       if (this.pityActive) {
         effGrip = Math.max(effGrip + 0.36, 0.74);
       } else {
@@ -1450,6 +1484,7 @@ export class Machine {
           if (!this.slipSounded) {
             this.slipSounded = true;
             this.onSound('slip');
+            if (this.phase === 'carry') this.onCallout('close');
           }
           this.release();
           return;
@@ -1495,6 +1530,7 @@ export class Machine {
         }
       }
     }
+    this.aimedRef = bestToy;
     const tid = bestToy ? String(bestToy.d.id) + (bestToy.shiny ? ':s' : '') : '';
     const strong = bestScore > 0.42;
     if (tid !== this.lastTargetId || strong !== this.lastLockStrong) {
@@ -1573,9 +1609,22 @@ export class Machine {
       this.cord.scale.set(1, Math.max(0.14, 2.38 - (clawY + 0.16)), 1);
     }
 
-    // Update claw LED status ring color by phase
+    // Update claw LED status ring color & theatrical follow-spotlight!
+    if (this.clawSpot) {
+      this.clawSpot.position.set(clawX, 2.34, clawZ);
+      this.clawSpot.target.position.set(clawX, 0.05, clawZ);
+      const activeStage = this.phase !== 'ready' && this.phase !== 'return';
+      const targetSpot = activeStage ? (this.perfectDrop || this.pityActive ? 7.6 : 5.8) : 2.3;
+      this.clawSpot.intensity = mix(this.clawSpot.intensity, targetSpot, clamp(safeDt * 6, 0, 1));
+      this.clawSpot.color.setHex(this.perfectDrop || this.pityActive ? 0xffe294 : 0xfff1cf);
+      if (this.showcaseLight) {
+        this.showcaseLight.intensity = mix(this.showcaseLight.intensity, activeStage ? 1.35 : 2.3, clamp(safeDt * 5, 0, 1));
+      }
+    }
     if (this.clawLedMat) {
-      if (this.held && (this.phase === 'lift' || this.phase === 'carry')) {
+      if (this.perfectDrop || (this.casual && this.pityActive && this.phase !== 'ready')) {
+        this.clawLedMat.color.setHex(0xffe074); // Overdrive gold!
+      } else if (this.held && (this.phase === 'lift' || this.phase === 'carry')) {
         this.clawLedMat.color.setHex(0x98f7c8); // Emerald grip lock!
       } else if (this.phase === 'lower' || this.phase === 'close') {
         this.clawLedMat.color.setHex(0xffd088); // Active amber solenoid!
@@ -1584,7 +1633,7 @@ export class Machine {
       }
     }
 
-    // Optical aiming reticle + rotating 3-prong ticks + target lock glow
+    // Optical aiming reticle + breathing Perfect-Timing window + target lock glow
     const showAim = this.phase === 'ready';
     this.ring.visible = showAim;
     if (this.beam) this.beam.visible = showAim;
@@ -1597,11 +1646,16 @@ export class Machine {
         }
       }
       this.ring.position.set(x, level, z);
-      const pulse = 1 + Math.sin(this.settle * 4.5) * 0.035;
-      const lockScale = this.lastLockStrong ? 0.92 * pulse : 1.0 * pulse;
+      const wave = Math.sin(this.settle * 3.8);
+      this.perfectReady = this.lastLockStrong && wave > 0.35;
+      const pulse = 1 + wave * (this.lastLockStrong ? 0.085 : 0.035);
+      const lockScale = this.lastLockStrong ? 0.90 * pulse : 1.0 * pulse;
       this.ring.scale.set(lockScale, 1, lockScale);
       this.ringTicks.rotation.y = this.angle;
-      if (this.lastLockStrong) {
+      if (this.perfectReady) {
+        this.ringMat.color.setHex(0xffe07d);
+        this.ringMat.opacity = 1.0;
+      } else if (this.lastLockStrong) {
         this.ringMat.color.setHex(0x9ef5ca);
         this.ringMat.opacity = 0.95;
       } else {
@@ -1843,13 +1897,18 @@ export class Machine {
       q.squashVel += (-95 * q.squash - 9.2 * q.squashVel) * dt;
       q.squash = clamp(q.squash + q.squashVel * dt, -0.22, 0.22);
 
+      const isAimed = q === this.aimedRef && this.phase === 'ready';
+      const breath = isAimed ? Math.sin(this.settle * 8.4) * 0.032 : Math.sin(this.settle * 2.2 + q.scale * 31) * 0.007;
+      const sq = q.squash + breath;
       q.o.position.copy(q.b.position);
       q.o.quaternion.copy(q.b.quaternion);
+      if (isAimed) {
+        q.o.rotateZ(Math.sin(this.settle * 6.5) * 0.035);
+      }
       if (q.sparkles) {
         q.sparkles.rotation.y = this.settle * 0.9;
         q.sparkles.material.opacity = 0.62 + Math.sin(this.settle * 5.2) * 0.3;
       }
-      const sq = q.squash;
       q.o.scale.set(q.scale * (1 - sq * 0.55), q.scale * (1 + sq * 0.78), q.scale * (1 - sq * 0.55));
 
       if (q.shadow) {
