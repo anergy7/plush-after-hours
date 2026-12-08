@@ -97,7 +97,7 @@ export function sanitizeDNA(raw = {}, prompt = '') {
   const cleanPrompt = prompt.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '').slice(0, 6);
   const zh = (typeof raw.zh === 'string' && raw.zh.trim() ? raw.zh.trim() : (cleanPrompt ? cleanPrompt.slice(0, 4) + suffix : '星愿绒' + suffix)).slice(0, 10);
   const en = (typeof raw.en === 'string' && raw.en.trim() ? raw.en.trim() : 'Custom Plush').slice(0, 22);
-  const bio = (typeof raw.bio === 'string' && raw.bio.trim() ? raw.bio.trim() : (prompt.trim() || '由玩家在眠爪工坊亲手诞生的独一无二毛绒住客。')).slice(0, 80);
+  const bio = (typeof raw.bio === 'string' && raw.bio.trim() ? raw.bio.trim() : (prompt.trim() || '由玩家在「一起抓娃娃」造娃工坊亲手诞生的独一无二毛绒角色。')).slice(0, 80);
 
   const id = raw.id || 'ugc_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   return {

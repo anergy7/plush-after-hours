@@ -370,7 +370,7 @@ export class Machine {
     this.look = [{ ...HOME }, { theta: -0.62, phi: 0.36, zoom: 1.04 }, { theta: 0.07, phi: 0.88, zoom: 1.1 }][this.viewIdx];
   }
 
-  setTheme(i, seed) {
+  setTheme(i, seed, relayState) {
     if (this.phase !== 'ready') return false;
     this.index = i;
     const t = themes[i];
@@ -431,35 +431,60 @@ export class Machine {
 
     const sRate = this.casual ? (this.cfg.shinyRate ?? SHINY_RATE) : 0;
     this.toys = [];
-    for (const row of layout(i, seed)) this.spawn(...row, this.casual && Math.random() < sRate);
-
-    // Pre-settle the plush pile so every resident rests with natural heavy weight from frame 1.
-    for (let step = 0; step < 52; step++) {
-      for (const q of this.toys) {
-        if (q.b.position.y <= 0.75) {
-          q.b.quaternion.vmult(worldUp, bodyUp);
-          q.b.torque.x -= bodyUp.z * 0.85;
-          q.b.torque.z += bodyUp.x * 0.85;
+    if (relayState?.items?.length) {
+      relayState.items.forEach((it, idx) => {
+        this.spawn(it.id, it.x, it.z, it.y, idx, !!it.shiny);
+        const q = this.toys[this.toys.length - 1];
+        if (q) {
+          q.b.quaternion.setFromAxisAngle(worldUp, it.yaw || 0);
+          q.b.velocity.setZero();
+          q.b.angularVelocity.setZero();
         }
+      });
+      for (let step = 0; step < 3; step++) this.world.step(1 / 100);
+      for (const q of this.toys) {
+        q.b.velocity.setZero();
+        q.b.angularVelocity.setZero();
+        q.prevVy = 0;
       }
-      this.world.step(1 / 80);
-    }
-    for (const q of this.toys) {
-      q.b.velocity.scale(0.15, q.b.velocity);
-      q.b.angularVelocity.scale(0.15, q.b.angularVelocity);
-      q.prevVy = q.b.velocity.y;
+    } else {
+      for (const row of layout(i, seed)) this.spawn(...row, this.casual && Math.random() < sRate);
+
+      // Pre-settle the plush pile so every resident rests with natural heavy weight from frame 1.
+      for (let step = 0; step < 52; step++) {
+        for (const q of this.toys) {
+          if (q.b.position.y <= 0.75) {
+            q.b.quaternion.vmult(worldUp, bodyUp);
+            q.b.torque.x -= bodyUp.z * 0.85;
+            q.b.torque.z += bodyUp.x * 0.85;
+          }
+        }
+        this.world.step(1 / 80);
+      }
+      for (const q of this.toys) {
+        q.b.velocity.scale(0.15, q.b.velocity);
+        q.b.angularVelocity.scale(0.15, q.b.angularVelocity);
+        q.prevVy = q.b.velocity.y;
+      }
     }
 
     // Run compliant force-limited claw-plush physics at 100 Hz inside Cannon's substep loop.
     this.world.addEventListener('preStep', () => this.stepClawPhysics(1 / 100));
 
-    this.aim = { x: -0.38, z: 0.56 };
-    this.prevAim = { x: -0.38, z: 0.56, vx: 0, vz: 0 };
+    let initX = -0.38, initZ = 0.56, autoAim = true;
+    if (relayState?.items?.length && this.toys.length) {
+      const tgt = this.toys.find((q) => q.d.id === relayState.target) || this.toys[0];
+      initX = clamp(tgt.b.position.x + 0.035, -LIMITS.x, LIMITS.x);
+      initZ = clamp(tgt.b.position.z + 0.035, LIMITS.minZ, LIMITS.maxZ);
+      autoAim = false;
+    }
+    this.aim = { x: initX, z: initZ };
+    this.prevAim = { x: initX, z: initZ, vx: 0, vz: 0 };
     this.sway = { x: 0, z: 0, vx: 0, vz: 0 };
     this.yBounce = 0;
     this.yBounceVel = 0;
     this.loadReaction = { x: 0, y: 0, z: 0 };
-    this.autoAim = true;
+    this.autoAim = autoAim;
     this.settle = 0;
     this.angle = 0;
     this.y = 2.22;
@@ -1152,6 +1177,38 @@ export class Machine {
       this.angle += (s * Math.PI) / 12;
       this.onSound('rotate');
     }
+  }
+
+  // Export live 3D board snapshot for the "摇人补一爪" endgame relay link!
+  exportSnapshot(preferredId) {
+    const official = (this.toys || []).filter((q) => Number.isInteger(q.d.id));
+    if (!official.length) return null;
+    let best = official[0];
+    let bestDist = Infinity;
+    for (const q of official) {
+      const d = Math.hypot(q.b.position.x - SLOT.x, q.b.position.z - SLOT.z);
+      if (d < bestDist) {
+        bestDist = d;
+        best = q;
+      }
+    }
+    if (Number.isInteger(preferredId)) {
+      const pref = official.find((q) => q.d.id === preferredId && Math.hypot(q.b.position.x - SLOT.x, q.b.position.z - SLOT.z) < 1.15);
+      if (pref) best = pref;
+    }
+    const items = official.slice(0, 16).map((q) => {
+      const qn = q.b.quaternion;
+      const yaw = Math.atan2(2 * (qn.w * qn.y + qn.x * qn.z), 1 - 2 * (qn.y * qn.y + qn.z * qn.z));
+      return {
+        id: q.d.id,
+        shiny: !!q.shiny,
+        x: q.b.position.x,
+        y: Math.max(0.18, q.b.position.y),
+        z: q.b.position.z,
+        yaw,
+      };
+    });
+    return { machine: this.index, target: best.d.id, items };
   }
 
   spawnCustom(dna) {
