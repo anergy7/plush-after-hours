@@ -13,7 +13,7 @@ const $=id=>document.getElementById(id);
 const q=selector=>document.querySelectorAll(selector);
 const data=load();
 try{if(!localStorage.getItem('plush-after-hours:v1'))data.lang=detectLang();}catch{}
-let mode=document.documentElement.dataset.mode==='night'?'night':'light';
+let mode=['gallery','light','night'].includes(document.documentElement.dataset.mode)?document.documentElement.dataset.mode:'gallery';
 let config,relayConfig,invalid=false;
 const params=new URLSearchParams(location.search);
 if(params.has('relay')){
@@ -86,7 +86,7 @@ function updateMoney(){
  $('grab').disabled=!machine||machine.phase!=='ready'||(run?run.pending||!!run.outcome:relayRun?relayRun.pending||!!relayRun.outcome:data.coins<1);
  $('count').textContent=count()+'/'+TOTAL;
  $('progress').textContent=count()+' / '+TOTAL;
- $('gift').hidden=special||!giftAvailable(data);$('gift').textContent=t('giftBtn');
+ $('gift').hidden=special||!giftAvailable(data);$('gift').textContent=t('giftShort');
  const lm=$('luck');lm.hidden=special;
  if(!special){const n=Math.min(LUCK_MAX,data.misses);lm.querySelector('b').textContent=t('luck');lm.title=t('luckTip');
   lm.querySelector('.pips').replaceChildren(...Array.from({length:LUCK_MAX},(_,i)=>{const p=document.createElement('i');if(i<n)p.className='on';return p}));lm.classList.toggle('full',n>=LUCK_MAX);}
@@ -332,9 +332,21 @@ $('gift').addEventListener('click',()=>{if(run)return;unlockAudio();const g=clai
  toast($('toasts'),fill(t('giftGot'),{n:g.coins,s:g.streak}),'gift');updateMoney();if(machine?.phase==='ready')notify('ready')});
 $('sound').addEventListener('click',()=>{data.sound=!data.sound;save();showSound();unlockAudio();tone('tick')});
 $('lang').addEventListener('click',()=>{data.lang=(data.lang+1)%4;save();locale();event('lang_change',{lang:HTML_LANG[data.lang]});});
-function showMode(){const b=$('mode');if(!b)return;b.textContent=mode==='night'?'☀':'☾';const l=t(mode==='night'?'modeLight':'modeNight');b.title=l;b.setAttribute('aria-label',l);}
-$('mode')?.addEventListener('click',()=>{mode=mode==='night'?'light':'night';document.documentElement.dataset.mode=mode;try{localStorage.setItem('claw-mode',mode)}catch{}
- document.querySelector('meta[name=theme-color]')?.setAttribute('content',mode==='night'?'#0a0908':'#fff7f2');machine?.setMode(mode);showMode();tone('tick');event('mode_change',{mode});});
+function showMode(){
+ q('[data-set-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.setMode===mode)));
+}
+function applyMode(next){
+ if(!['gallery','light','night'].includes(next))return;
+ mode=next;document.documentElement.dataset.mode=mode;
+ try{localStorage.setItem('claw-mode',mode)}catch{}
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',mode==='night'?'#0a0908':mode==='light'?'#fff7f2':'#f4f5f7');
+ machine?.setMode(mode);showMode();tone('tick');event('mode_change',{mode});
+}
+q('[data-set-mode]').forEach(b=>b.addEventListener('click',()=>applyMode(b.dataset.setMode)));
+function closeMore(){const m=$('moreMenu');if(m&&!m.hidden){m.hidden=true;$('moreBtn')?.setAttribute('aria-expanded','false');}}
+$('moreBtn')?.addEventListener('click',e=>{e.stopPropagation();const m=$('moreMenu');if(!m)return;const open=m.hidden;m.hidden=!open;$('moreBtn').setAttribute('aria-expanded',String(open));});
+document.addEventListener('click',e=>{const m=$('moreMenu');if(m&&!m.hidden&&!m.contains(e.target)&&e.target!==$('moreBtn'))closeMore();});
+$('shareMenu')?.addEventListener('click',()=>{closeMore();$('share')?.click();});
 $('refill').addEventListener('click',()=>{if(run||data.coins!==0)return;unlockAudio();data.coins=opConfig.refillCoins||10;save();tone('coin');updateMoney();if(machine.phase==='ready')notify('ready')});
 $('view').addEventListener('click',()=>machine?.cycleView());
 $('homeView').addEventListener('click',()=>machine?.resetView());
@@ -362,7 +374,7 @@ $('owned').addEventListener('click',()=>{collectionMode='owned';drawCollection()
 $('dex').addEventListener('click',()=>{collectionMode='dex';drawCollection()});
 $('collection').addEventListener('click',e=>{if(e.target===$('collection'))$('collection').close();});
 // AI Plush Creator Workshop (UGC)
-$('workshopBtn')?.addEventListener('click',()=>{if(run||relayRun)return;machine?.moving.clear();opConfig=loadConfig();$('workshop').showModal()});
+$('workshopBtn')?.addEventListener('click',()=>{closeMore();if(run||relayRun)return;machine?.moving.clear();opConfig=loadConfig();$('workshop').showModal()});
 $('workshop')?.addEventListener('click',e=>{if(e.target===$('workshop'))$('workshop').close();});
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{$('ugcInput').value=b.dataset.prompt;$('ugcGen').click();}));
 $('ugcGen')?.addEventListener('click',async()=>{

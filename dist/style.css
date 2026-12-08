@@ -590,3 +590,185 @@ html[data-mode=light] .c-cast img{filter:drop-shadow(0 10px 12px rgba(120,60,90,
 @keyframes flashOut2{0%{opacity:0}8%{opacity:.9}100%{opacity:0}}
 .spark{opacity:0;animation:confetti2 .95s .6s ease-out forwards}
 @keyframes confetti2{0%{opacity:1;transform:none}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--spin));opacity:0}}
+
+/* ==========================================================================
+   v0.10 · Decluttered Top Bar (⋯ Menu), Compact Gift Pill, Zero Mobile Clipping
+   ========================================================================== */
+.bartools{position:relative}
+.more-btn{font-size:18px;letter-spacing:0;line-height:1}
+.more-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:40;width:254px;padding:12px;border-radius:20px;background:rgba(20,17,13,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line-hi);box-shadow:0 24px 54px rgba(0,0,0,.55);display:grid;gap:8px;animation:pop .18s ease-out}
+.menu-sec small{display:block;margin:0 0 6px 2px;font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
+.theme-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.theme-seg button{padding:7px 4px;border:0;border-radius:9px;font-size:11px;font-weight:700;background:transparent;color:var(--muted);white-space:nowrap}
+.theme-seg button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.menu-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.menu-item{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:12px;font-size:12.5px;font-weight:600;text-decoration:none;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.menu-item:hover{border-color:var(--line-hi);background:rgba(255,255,255,.1)}
+.menu-full{width:100%}
+.menu-sub .menu-item{font-size:11.5px;padding:7px 8px;color:var(--muted)}
+
+/* Compact gift pill inside .coins row (reclaims vertical space so mobile D-pad never clips!) */
+.gift-pill{position:relative;margin-left:auto;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--gold-ink);background:linear-gradient(180deg,var(--gold-hi),var(--gold));border:0;white-space:nowrap;box-shadow:0 4px 12px -4px rgba(217,183,122,.5)}
+.gift-pill::after{content:"";position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 2px var(--bg2)}
+
+/* Clean unobtrusive 3D HUD: #themeCode top-left, #aimTarget top-right (never covers cabinet marquee!) */
+.aim-target{top:12px;right:12px;left:auto;max-width:calc(100% - 140px);padding:4px 12px 4px 4px;gap:8px}
+.aim-target img{width:28px;height:28px}
+.aim-target b{font-size:12.5px}
+.scene-top{top:12px;left:12px;right:auto}
+
+@media (max-width:760px){
+ .scene-shell{height:clamp(220px,calc(100svh - 332px),440px)}
+ .themes button{flex:0 0 auto;width:auto;min-width:116px;max-width:176px;padding:6px 12px 6px 6px}
+ .console{gap:7px;margin-top:6px;padding:9px 10px}
+ .pad{grid-template:repeat(3,40px)/repeat(3,40px);gap:3px}
+ .turn button{width:40px;height:40px;margin:0 0 4px;font-size:17px}
+ .grab{width:106px;height:106px;font-size:15px}
+ .relay-btn{padding:8px 12px;font-size:11.5px}
+}
+@media (max-width:760px) and (max-height:700px){
+ .scene-shell{height:clamp(200px,calc(100svh - 310px),330px)}
+ .pad{grid-template:repeat(3,37px)/repeat(3,37px)}
+ .turn button{width:37px;height:37px}
+ .grab{width:96px;height:96px;font-size:14px}
+}
+
+html[data-mode=light] .more-menu{background:rgba(255,255,255,.97);box-shadow:0 20px 50px rgba(80,40,60,.22)}
+html[data-mode=light] .theme-seg{background:#fff4ee}
+html[data-mode=light] .menu-item{background:#fff7f2;color:var(--text)}
+
+/* ==========================================================================
+   v0.10 · 3rd THEME: "POP GALLERY" (Minimalist Gallery White/Gray + Sunshine Yellow CTA)
+   Keeps both "Pastel Box" (light) and "Luxe Night" (night) intact!
+   ========================================================================== */
+html[data-mode=gallery]{
+ --bg:#f4f5f7;--bg2:#ffffff;--ink:#ffffff;
+ --text:#18181b;--muted:#71717a;--dim:#a1a1aa;
+ --gold:#ffe14d;--gold-hi:#ffec80;--gold-deep:#f0c419;--gold-ink:#18181b;
+ --glass:rgba(255,255,255,.9);--glass-hi:#ffffff;
+ --line:rgba(24,24,27,.08);--line-hi:rgba(24,24,27,.14);
+ --mint:#22c55e;
+ --shadow:0 16px 40px -24px rgba(0,0,0,.18);
+ --serif:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Apple SD Gothic Neo","Malgun Gothic",-apple-system,sans-serif;
+ color-scheme:light;
+}
+html[data-mode=gallery]:lang(ja){--serif:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif}
+html[data-mode=gallery]:lang(ko){--serif:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html[data-mode=gallery] body{background:var(--bg)}
+html[data-mode=gallery] button:hover{background:#f8f9fb;border-color:var(--line-hi)}
+html[data-mode=gallery] .ambient{background:var(--bg)}
+html[data-mode=gallery] .ambient::after,html[data-mode=gallery] .ambient i{display:none}
+
+html[data-mode=gallery] .bar{background:rgba(244,245,247,.9);border-bottom-color:var(--line)}
+html[data-mode=gallery] .logotext b{font-weight:800;letter-spacing:.02em;color:var(--text)}
+html[data-mode=gallery] .logotext small{color:var(--muted)}
+html[data-mode=gallery] .logoicon{color:#18181b;background:var(--gold);box-shadow:0 4px 12px -4px rgba(240,196,25,.65)}
+html[data-mode=gallery] .icon-btn,html[data-mode=gallery] .album-btn{color:var(--text);background:#fff;border-color:var(--line)}
+html[data-mode=gallery] .album-btn b{color:#18181b}
+html[data-mode=gallery] .cab-icon{color:#d99a00}
+html[data-mode=gallery] .sound-pill .eq i{background:#18181b}
+html[data-mode=gallery] .more-menu{background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.14);border-color:var(--line)}
+html[data-mode=gallery] .theme-seg{background:#f4f5f7}
+html[data-mode=gallery] .menu-item{background:#f8f9fb;color:var(--text)}
+html[data-mode=gallery] .menu-item:hover{background:#f0f1f4}
+
+html[data-mode=gallery] .intro{margin-bottom:14px;padding-bottom:12px}
+html[data-mode=gallery] .intro h1{font-size:clamp(30px,3.6vw,46px);font-weight:900;letter-spacing:.01em;color:var(--text)}
+html[data-mode=gallery] .intro h1 span{color:#f0b800;font-style:normal}
+html[data-mode=gallery] .intro>p:last-child{font-style:normal;letter-spacing:.04em}
+html[data-mode=gallery] .eyebrow{color:var(--muted)}
+
+html[data-mode=gallery] .scene-shell{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+html[data-mode=gallery] .scene-shell::after{display:none}
+html[data-mode=gallery] .scene-vignette{display:none}
+html[data-mode=gallery] .scene-top{color:var(--text);text-shadow:none}
+html[data-mode=gallery] #themeCode{padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid var(--line);font-weight:700}
+html[data-mode=gallery] .aim-target{color:var(--text);background:rgba(255,255,255,.94);border-color:var(--line);box-shadow:0 6px 18px -8px rgba(0,0,0,.18)}
+html[data-mode=gallery] .aim-target.locked{border-color:#f0c419;box-shadow:0 0 0 3px rgba(255,225,77,.35)}
+html[data-mode=gallery] .view-controls button{color:var(--text);background:rgba(255,255,255,.92);border-color:var(--line)}
+
+html[data-mode=gallery] .themes{gap:8px;padding:4px 2px 6px}
+html[data-mode=gallery] .themes button{flex:1 0 124px;flex-direction:column;align-items:stretch;gap:4px;padding:9px 9px 10px;border-radius:16px;text-align:center;background:#fff;border:1px solid var(--line);box-shadow:0 6px 16px -12px rgba(0,0,0,.16)}
+html[data-mode=gallery] .themes button::after{display:none}
+html[data-mode=gallery] .themes button[aria-pressed=true]{background:#fff;border:2px solid #18181b;box-shadow:0 10px 22px -14px rgba(0,0,0,.28)}
+html[data-mode=gallery] .chip-art{width:56px;height:56px;margin:0 auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.14))}
+html[data-mode=gallery] .chip-text{justify-items:stretch}
+html[data-mode=gallery] .chip-text small{display:none}
+html[data-mode=gallery] .chip-text strong{font-size:12.5px;font-weight:800;color:var(--text)}
+html[data-mode=gallery] .chip-text em{font-size:10px;font-weight:700;color:var(--muted)}
+html[data-mode=gallery] .chip-text em::before{content:"";display:block;height:4px;margin:4px 0 3px;border-radius:2px;background:linear-gradient(90deg,#18181b calc(var(--p,0)*100%),rgba(24,24,27,.08) 0)}
+
+html[data-mode=gallery] .console{background:#fff;border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:var(--shadow)}
+html[data-mode=gallery] .console-top{color:var(--muted)}
+html[data-mode=gallery] .console h2{font-weight:900;color:var(--text)}
+html[data-mode=gallery] #themeStory{font-style:normal}
+html[data-mode=gallery] .coins{background:#f4f5f7;border-color:transparent;color:var(--muted)}
+html[data-mode=gallery] .coins strong{color:var(--text)}
+html[data-mode=gallery] .coin-mark{color:#18181b;background:var(--gold);box-shadow:none}
+html[data-mode=gallery] .luck{color:var(--muted)}
+html[data-mode=gallery] .luck .pips i{background:rgba(24,24,27,.08)}
+html[data-mode=gallery] .luck .pips i.on{background:#18181b;box-shadow:none}
+html[data-mode=gallery] .deck{background:#f4f5f7;border-color:transparent}
+html[data-mode=gallery] .pad button,html[data-mode=gallery] .turn button{color:var(--text);background:#fff;border-color:var(--line);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+html[data-mode=gallery] .pad button.pressed,html[data-mode=gallery] .turn button.pressed{color:#18181b;background:var(--gold);border-color:#e5bd18}
+html[data-mode=gallery] .grab{font-weight:900;color:#18181b;background:linear-gradient(180deg,#ffea66 0%,#ffe14d 60%,#f5cb24 100%);box-shadow:0 5px 0 #d4a800,0 14px 28px -10px rgba(240,196,25,.65),inset 0 1px 0 rgba(255,255,255,.75)}
+html[data-mode=gallery] .grab:hover{background:linear-gradient(180deg,#fff080 0%,#ffe14d 60%,#f5cb24 100%)}
+html[data-mode=gallery] .grab small{background:rgba(24,24,27,.08);border-color:rgba(24,24,27,.16);color:#18181b}
+html[data-mode=gallery] .grab.perfect{background:linear-gradient(180deg,#fff59e 0%,#ffd929 55%,#eab308 100%);box-shadow:0 5px 0 #b88a00,0 0 0 6px rgba(255,225,77,.42),0 0 36px rgba(255,210,40,.7)}
+html[data-mode=gallery] .status{color:var(--muted)}
+html[data-mode=gallery] .relay-btn{color:#18181b;background:#fff;border:1px solid var(--line-hi);box-shadow:none}
+html[data-mode=gallery] .relay-btn:hover:not(:disabled){background:#f4f5f7;border-color:#18181b}
+html[data-mode=gallery] .relay-pop{color:#18181b;border-color:#fff;background:var(--gold)}
+html[data-mode=gallery] #mission,html[data-mode=gallery] #invalid{background:#f4f5f7;border-color:var(--line)}
+html[data-mode=gallery] #mission span,html[data-mode=gallery] #invalid{color:var(--muted)}
+html[data-mode=gallery] #mission small{color:#18181b}
+html[data-mode=gallery] .mission-actions button{color:#18181b;background:#fff;border-color:var(--line-hi)}
+html[data-mode=gallery] footer button,html[data-mode=gallery] .admin-link{color:var(--text);background:#fff;border-color:var(--line)}
+
+html[data-mode=gallery] dialog{color:var(--text);background:#fff;border-color:var(--line);box-shadow:0 30px 90px rgba(0,0,0,.22)}
+html[data-mode=gallery] dialog::backdrop{background:rgba(24,24,27,.38)}
+html[data-mode=gallery] .close{color:var(--text);background:#f4f5f7;border-color:transparent}
+html[data-mode=gallery] .modal h2{font-weight:900}
+html[data-mode=gallery] .tabs button{background:#f4f5f7;color:var(--text);border-color:transparent}
+html[data-mode=gallery] .tabs button[aria-pressed=true]{color:#18181b;background:var(--gold);border-color:#e5bd18}
+html[data-mode=gallery] .tabs span,html[data-mode=gallery] .sets-head,html[data-mode=gallery] .set-row small{color:#18181b}
+html[data-mode=gallery] .tabs #cardExport,html[data-mode=gallery] #cardSave{color:#18181b;background:#f4f5f7;border-color:var(--line)}
+html[data-mode=gallery] #cardPreview,html[data-mode=gallery] .set-row{background:#f4f5f7;border-color:transparent}
+html[data-mode=gallery] .set-row.done{border:1px solid #18181b;background:#fffbe0}
+html[data-mode=gallery] .card{background:#f8f9fb;border-color:var(--line)}
+html[data-mode=gallery] .card.ip{background:#fffef2;border-color:rgba(240,196,25,.45)}
+html[data-mode=gallery] .card img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.14))}
+html[data-mode=gallery] .card.lock img{filter:brightness(0);opacity:.12}
+html[data-mode=gallery] .set-dots img.off{filter:brightness(0);opacity:.14}
+html[data-mode=gallery] .card .bio,html[data-mode=gallery] .empty{font-style:normal}
+
+html[data-mode=gallery] #result{color:var(--text);background:#fff;border:2px solid #18181b;box-shadow:0 28px 70px rgba(0,0,0,.28)}
+html[data-mode=gallery] #result small{color:var(--muted)}
+html[data-mode=gallery] #result .bio{font-style:normal}
+html[data-mode=gallery] #result .serial{color:var(--muted);border-color:var(--line-hi)}
+html[data-mode=gallery] .result-actions button{color:#18181b;border-color:var(--line-hi);background:#f4f5f7}
+html[data-mode=gallery] #result .share-catch{color:#18181b;background:var(--gold);border-color:#e5bd18}
+html[data-mode=gallery] .toast{color:#18181b;background:#fff;border-color:var(--line);box-shadow:0 12px 26px rgba(0,0,0,.14)}
+html[data-mode=gallery] .toast.combo,html[data-mode=gallery] .toast.shiny,html[data-mode=gallery] .toast.gift{color:#18181b;background:var(--gold)}
+
+html[data-mode=gallery] .ws-prompts button{color:#18181b;background:#f4f5f7;border-color:transparent}
+html[data-mode=gallery] .ws-form input{color:var(--text);background:#f4f5f7;border-color:var(--line)}
+html[data-mode=gallery] .ugc-card{background:#f4f5f7;border-color:var(--line)}
+
+html[data-mode=gallery] .curtain{background:#f4f5f7}
+html[data-mode=gallery] .curtain .drape{background:repeating-linear-gradient(90deg,#eceef2 0 20px,#f5f6f8 20px 32px,#e5e7ec 32px 50px);box-shadow:none}
+html[data-mode=gallery] .curtain::before{background:radial-gradient(56% 44% at 50% 44%,rgba(255,255,255,.96),rgba(244,245,247,.7) 60%,transparent 80%)}
+html[data-mode=gallery] .c-eyebrow{color:var(--muted)}
+html[data-mode=gallery] .c-title{font-weight:900;background:linear-gradient(100deg,#18181b 0%,#3f3f46 45%,#18181b 100%);-webkit-background-clip:text;background-clip:text}
+html[data-mode=gallery] .c-line{background:linear-gradient(90deg,transparent,#18181b,transparent)}
+html[data-mode=gallery] .c-sub{color:var(--muted)}
+html[data-mode=gallery] .c-enter{color:#18181b;font-weight:800;background:var(--gold);border-color:transparent;box-shadow:0 8px 20px -6px rgba(240,196,25,.65)}
+html[data-mode=gallery] .c-cast img{filter:drop-shadow(0 8px 10px rgba(0,0,0,.15))}
+
+@media (max-width:760px){
+ html[data-mode=gallery] .themes button{flex:0 0 auto;width:auto;min-width:116px;max-width:176px;flex-direction:row;align-items:center;gap:8px;padding:6px 12px 6px 6px;text-align:left}
+ html[data-mode=gallery] .chip-art{width:34px;height:34px;margin:0}
+ html[data-mode=gallery] .chip-text em::before{margin:3px 0 2px}
+ html[data-mode=gallery] .grab{box-shadow:0 6px 0 #d4a800,0 16px 30px -10px rgba(240,196,25,.6),inset 0 2px 0 rgba(255,255,255,.75)}
+ html[data-mode=gallery] .grab::before{border-color:rgba(24,24,27,.14)}
+}

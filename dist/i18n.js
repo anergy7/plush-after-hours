@@ -15,8 +15,13 @@ export function detectLang(nav = globalThis.navigator) {
 
 // Strings that are new in this version, in all four languages.
 export const EXTRA = {
-  modeNight: ['夜间', 'Night', '夜', '야간'],
-  modeLight: ['日间', 'Day', '昼', '주간'],
+  modeNight: ['黑金夜间', 'Luxe Night', 'ナイト', '나이트'],
+  modeLight: ['奶油盲盒', 'Pastel Box', 'パステル', '파스텔'],
+  modeGallery: ['明黄画廊', 'Pop Gallery', 'ギャラリー', '갤러리'],
+  moreMenu: ['更多', 'Menu', 'メニュー', '메뉴'],
+  themeLabel: ['界面主题', 'Theme', 'テーマ', '테마'],
+  langLabel: ['语言', 'Language', '言語', '언어'],
+  giftShort: ['🎁 领币', '🎁 Gift', '🎁 報酬', '🎁 선물'],
   soundOn: ['音乐', 'BGM', 'BGM', 'BGM'],
   soundOff: ['静音', 'Muted', 'ミュート', '음소거'],
   wsDesc: [
