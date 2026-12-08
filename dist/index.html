@@ -8,11 +8,9 @@
 <div id="curtain" class="curtain" role="button" tabindex="0" aria-label="进入游戏" onclick="this.classList.add('open');setTimeout(()=>this.remove(),1200)"><i class="drape l"></i><i class="drape r"></i><div class="curtain-inner"><div class="c-cast"><img src="./art/0.webp" alt=""><img src="./art/41.webp" alt=""><img src="./art/38.webp" alt=""><img src="./art/58.webp" alt=""><img src="./art/64.webp" alt=""></div><p class="c-eyebrow">CLAW TOGETHER · ARCADE</p><h2 class="c-title" data-i="title">一起抓娃娃</h2><i class="c-line"></i><p class="c-sub" data-i="castSub">9 台主题机 · 72 款毛绒与模型</p><span class="c-enter" data-i="enter">轻触开启营业 · TAP TO ENTER</span></div></div>
 <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="bar">
- <div class="bar-left">
-  <a class="logo" href="./" aria-label="Claw Together"><span class="logoicon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="12" r="4.2" fill="currentColor"/><path d="M12.4 14.2 7.6 20.5l2.6 4.8M19.6 14.2l4.8 6.3-2.6 4.8M16 16.2v6.6l-1.8 3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logotext"><b data-i="title">一起抓娃娃</b><small>CLAW TOGETHER</small></span></a>
-  <div class="coins top-coins"><span class="coin-mark" aria-hidden="true">✦</span><strong id="balance">20</strong><span class="sr-only" data-i="balance">金币</span><button id="gift" class="gift-chip" type="button" hidden></button><button id="refill" class="refill-chip" data-i="refill" hidden>+10</button></div>
- </div>
+ <a class="logo" href="./" aria-label="Claw Together"><span class="logoicon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="12" r="4.2" fill="currentColor"/><path d="M12.4 14.2 7.6 20.5l2.6 4.8M19.6 14.2l4.8 6.3-2.6 4.8M16 16.2v6.6l-1.8 3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logotext"><b data-i="title">一起抓娃娃</b><small>CLAW TOGETHER</small></span></a>
  <div class="bartools">
+  <button id="gift" class="gift-chip" type="button" hidden></button>
   <button id="modeQuick" class="icon-btn" aria-label="切换主题" title="切换主题">◐</button>
   <button id="lang" class="icon-btn" aria-label="Switch language">中</button>
   <button id="album" class="album-btn"><span class="cab-icon" aria-hidden="true">❖</span><span data-i="collection" class="album-label">收藏柜</span><b id="count">0/72</b></button>
@@ -31,13 +29,13 @@
   <div class="scene-shell">
    <div id="machine" role="region" aria-label="3D claw machine"></div>
    <div class="scene-vignette" aria-hidden="true"></div>
+   <div id="stageLoader" class="stage-loader" aria-live="polite"><div class="loader-claw"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="12" r="4" fill="currentColor"/><path d="M12.2 14.4 7.4 20.8l2.8 4.8M19.8 14.4l4.8 6.4-2.8 4.8M16 16.2v6.6l-1.8 3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="loader-bar"><i></i></div><span data-i="started">正在布置机台…</span></div>
    <div class="scene-top"><button id="machinePickBtn" class="machine-pill" type="button" aria-haspopup="dialog"><span id="themeCode">01 · 月光旅店</span><i aria-hidden="true">▾</i></button></div>
    <div id="aimTarget" class="aim-target" hidden><img id="aimImg" alt=""><div><b id="aimName"></b><small id="aimMeta"></small></div></div>
    <button id="prevMachine" class="stage-nav prev" type="button" aria-label="上一台机台">‹</button>
    <button id="nextMachine" class="stage-nav next" type="button" aria-label="下一台机台">›</button>
    <div class="view-controls"><button id="view" title="切换视角" aria-label="切换视角">◈</button><button id="homeView" title="重置视角" aria-label="重置视角">↺</button></div>
    <div id="callout" class="callout" aria-live="polite" hidden></div>
-   <div id="result" role="status" aria-live="polite" hidden></div>
    <button id="relayPop" class="relay-pop" type="button" hidden></button>
    <div id="toasts" class="toasts" aria-live="polite"></div>
    <div id="coach" class="coach" hidden><span></span></div>
@@ -46,20 +44,25 @@
  </section>
  <aside class="console">
   <div class="console-top"><div class="eyebrow"><i></i> <span data-i="machineLabel">当前机台</span></div><div id="themeNumber">01 / 09</div></div>
-  <h2 id="themeName">月光旅店</h2><div id="themeStory">月亮下班以后，小动物在这里留宿。</div>
+  <div class="console-head"><h2 id="themeName">月光旅店</h2><div id="themeStory">月亮下班以后，小动物在这里留宿。</div></div>
+  <div id="roster" class="roster" aria-label="本机图鉴"></div>
   <section id="mission" hidden aria-live="polite"><img id="goalArt" alt=""><div><small data-i="challengeTitle"></small><strong id="goalName"></strong><span id="missionText"></span></div><div class="mission-actions"><button id="copyQuest" data-i="copyQuest"></button><button id="retry" data-i="retry" hidden></button><a id="lobby" href="./" data-i="lobby"></a></div></section>
   <div id="invalid" hidden role="alert"><span data-i="invalid"></span> <a href="./" data-i="lobby"></a></div>
-  <div class="status" id="status" role="status" aria-live="polite"><i></i><span>加载机台…</span></div>
-  <div class="controller">
-   <div class="pad-shell"><div class="pad" role="group" aria-label="移动抓爪"><button class="up" data-move="up" aria-label="向里">▲︎</button><button class="leftbtn" data-move="left" aria-label="向左">◀︎</button><span class="center-dot"></span><button class="rightbtn" data-move="right" aria-label="向右">▶︎</button><button class="down" data-move="down" aria-label="向外">▼︎</button></div></div>
-   <div class="turn-shell"><button id="rotateLeft" aria-label="逆时针旋转">↶</button><button id="rotateRight" aria-label="顺时针旋转">↷</button><small data-i="rotate">旋转</small></div>
-   <div class="grab-wrap" id="luck"><svg class="luck-arc" viewBox="0 0 120 120" aria-hidden="true"><circle class="luck-bg" cx="60" cy="60" r="56"/><circle class="luck-fg" id="luckFg" cx="60" cy="60" r="56"/></svg><button id="grab" class="grab" disabled><span class="grab-ring" aria-hidden="true">◎</span><b data-i="grab">放下抓爪</b><small data-i="cost">1 金币</small></button></div>
+  <div class="console-foot">
+   <div class="hud-line"><div class="status" id="status" role="status" aria-live="polite"><i></i><span>加载机台…</span></div><div class="coins grab-coins"><span class="coin-mark" aria-hidden="true">✦</span><strong id="balance">20</strong><span class="sr-only" data-i="balance">金币</span><button id="refill" class="refill-chip" data-i="refill" hidden>+10</button></div></div>
+   <div class="controller">
+    <div class="pad-shell"><div class="pad" role="group" aria-label="移动抓爪"><button class="up" data-move="up" aria-label="向里">▲︎</button><button class="leftbtn" data-move="left" aria-label="向左">◀︎</button><span class="center-dot"></span><button class="rightbtn" data-move="right" aria-label="向右">▶︎</button><button class="down" data-move="down" aria-label="向外">▼︎</button></div></div>
+    <div class="turn-shell"><button id="rotateLeft" aria-label="逆时针旋转">↶</button><button id="rotateRight" aria-label="顺时针旋转">↷</button><small data-i="rotate">旋转</small></div>
+    <div class="grab-wrap" id="luck"><svg class="luck-arc" viewBox="0 0 120 120" aria-hidden="true"><circle class="luck-bg" cx="60" cy="60" r="56"/><circle class="luck-fg" id="luckFg" cx="60" cy="60" r="56"/></svg><button id="grab" class="grab" disabled><span class="grab-ring" aria-hidden="true">◎</span><b data-i="grab">放下抓爪</b><small data-i="cost">1 金币</small></button></div>
+   </div>
+   <button id="createQuest" data-i="createQuest" hidden></button>
+   <div class="keyboard" data-i="keys">方向键 / WASD 移动 · Q/E 旋转 · 空格抓取</div>
   </div>
-  <button id="createQuest" data-i="createQuest" hidden></button>
-  <div class="keyboard" data-i="keys">方向键 / WASD 移动 · Q/E 旋转 · 空格抓取</div>
  </aside>
 </div>
 </main>
+<div id="resultBackdrop" class="result-backdrop" hidden></div>
+<div id="result" role="dialog" aria-modal="true" aria-live="polite" hidden></div>
 <dialog id="machinePicker"><div class="modal"><div class="sheet-handle" aria-hidden="true"></div><div class="modal-top"><div><div class="eyebrow">SELECT MACHINE</div><h2 data-i="machineLabel">选择机台</h2></div><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div><nav id="themes" class="themes picker-grid" aria-label="机台"></nav></div></dialog>
 <dialog id="collection"><div class="modal"><div class="sheet-handle" aria-hidden="true"></div><div class="modal-top"><div><div class="eyebrow">THE PLUSH ARCHIVE</div><h2 data-i="collection">收藏柜</h2></div><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div><div class="tabs"><button id="owned" data-i="owned">我的收藏</button><button id="dex" data-i="dex">完整图鉴</button><span id="progress">0 / 64</span><button id="cardExport" data-i="card">下载收藏卡</button></div><div id="cardPreview" hidden><img id="cardArt" alt=""><a id="cardSave" download="claw-together-collection.png" data-i="saveCard">保存 PNG</a></div><div id="sets" class="sets"></div><div id="grid"></div></div></dialog>
 <dialog id="workshop"><div class="modal"><div class="sheet-handle" aria-hidden="true"></div><div class="modal-top"><div><div class="eyebrow">AI PLUSH ATELIER</div><h2 data-i="workshop">造娃工坊</h2></div><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>
