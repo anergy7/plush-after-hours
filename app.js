@@ -6,6 +6,7 @@ import {creditCatch,luckBonus,LUCK_MAX,giftAvailable,claimGift,setProgress,compl
 import {catchCard,groupPhoto,shareImage,toast} from './growth.js';
 import {loadConfig,sanitizeConfig} from './config.js';
 import {generatePlushFromPrompt,renderPlushPortrait,loadUgcList,saveUgcList} from './ugc.js';
+import {unlockAudio,tone,setSoundEnabled} from './audio.js';
 const $=id=>document.getElementById(id);
 const q=selector=>document.querySelectorAll(selector);
 const data=load();
@@ -17,15 +18,15 @@ if(params.has('relay')){
  try{config=decode(location.search)}catch{invalid=true}
 }
 const run=config&&round(config.target);
-const relayRun=relayConfig&&{used:0,pending:false,outcome:null};
+const relayRun=relayConfig&&{used:0,max:2,pending:false,outcome:null};
 const questCopy={
- challengeTitle:['免费同局挑战','Free friend challenge'],createQuest:['发起三爪同局 PK','3-Claw Seed Challenge'],caughtQuest:['挑战这一关','Challenge this catch'],
- relayTitle:['🤝 好友残局接力 · 抓进双双入袋','🤝 Friend Endgame Relay'],relayCta:['🤝 摇人补一爪（把当前残局甩给好友）','🤝 Call a Friend for 1 Assist Claw'],
- relayNext:['🤝 差一点！再摇下一个人接力补一爪','🤝 Pass This New Board to Next Friend'],
- relayPop:['🤝 差一点点！摇好友免费补一爪 →','🤝 So close! Call friend for 1 free claw →'],
- relayGoal:['好友推到洞口了！送你免费 1 爪补刀','Pushed to the chute! 1 free assist claw'],
- relayFree:['免费补刀 1 爪','Free assist claw'],relayWon:['神补刀入袋！已存入你的收藏柜','Clutch catch! Added to your shelf'],
- relayLost:['差一毫米！快传给下一个人补刀','1mm off! Pass the relay to the next friend'],
+ challengeTitle:['免费同局挑战','Free friend challenge'],createQuest:['随机开一盘三爪挑战','New 3-Claw Challenge'],caughtQuest:['考考好友几爪抓到','Challenge a friend'],
+ relayTitle:['✦ 好友同台牌面挑战','✦ Friend Co-op Board'],relayCta:['✦ 邀好友同台挑战这盘','✦ Challenge a Friend on This Board'],
+ relayNext:['✦ 传给下一位好友接力挑战','✦ Pass Board to Next Friend'],
+ relayPop:['✦ 差一点！发这盘考考好友 →','✦ So close! Challenge a friend on this board →'],
+ relayGoal:['与好友同一盘 3D 现场 · 免费试抓 2 爪','Exact same 3D board · 2 free claws'],
+ relayFree:['免费挑战爪','Free co-op claw'],relayWon:['挑战成功！玩偶已存入你的收藏柜','Caught it! Added to your shelf'],
+ relayLost:['两爪用完！可继续传给下一位好友','2 claws used! Pass this board along'],
  copyQuest:['复制挑战链接','Copy challenge link'],retry:['重开同局','Retry this board'],lobby:['回普通大厅','Back to lobby'],
  invalid:['挑战链接无效，已进入普通机台。','Invalid challenge link. Daily play is available.'],
  budget:['剩余爪数','Claws left'],freeClaw:['免费一爪','Free claw'],won:['挑战成功','Challenge won'],lost:['三爪用完','No claws left'],
@@ -41,8 +42,8 @@ const questCopy={
 };
 const fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]??'');
 const event=(type,detail={})=>window.dispatchEvent(new CustomEvent('plush:'+type,{detail}));
-let cardURL,relayPopTimer;
-let machine, current=relayConfig?.machine??config?.machine??data.machine, active='started', collectionMode='owned', resultTimer, phaseToast, audio, aimedToy=null, aimedStrong=false, aimedShiny=false, combo=0;
+let cardURL,relayPopTimer,calloutTimer;
+let machine, current=relayConfig?.machine??config?.machine??data.machine, active='started', collectionMode='owned', resultTimer, phaseToast, aimedToy=null, aimedStrong=false, aimedShiny=false, combo=0;
 let opConfig=loadConfig(), ugcList=loadUgcList(), draftUgc=null;
 const host=location.protocol.startsWith('http')&&!/^(127\.|localhost)/.test(location.hostname)?location.host:'';
 const t=k=>(questCopy[k]??copy[k])?.[data.lang]??k;
@@ -54,7 +55,7 @@ function notify(key){
 }
 function updateMoney(){
  const special=!!(run||relayRun);
- $('invalid').hidden=!invalid;$('mission').hidden=!special;$('createQuest').hidden=special;
+ $('invalid').hidden=!invalid;$('mission').hidden=!special;$('createQuest').hidden=true;
  if($('relayBtn')){$('relayBtn').hidden=!!run;$('relayBtn').disabled=!machine||machine.phase!=='ready';$('relayBtn').textContent=t(relayRun?.outcome==='lost'?'relayNext':'relayCta');}
  $('createQuest').disabled=!machine||machine.phase!=='ready';
  if(run){
@@ -67,12 +68,12 @@ function updateMoney(){
  }else if(relayRun){
   const goal=toys[relayConfig.target];$('goalArt').src=goal.image;$('goalName').textContent=name(goal);
   $('mission').querySelector('[data-i="challengeTitle"]').textContent=t('relayTitle');
-  $('missionText').textContent=relayRun.outcome==='won'?t('relayWon'):relayRun.outcome==='lost'?t('relayLost'):t('relayGoal');
+  $('missionText').textContent=(relayRun.outcome==='won'?t('relayWon'):relayRun.outcome==='lost'?t('relayLost'):t('relayGoal'))+' · '+t('used')+' '+relayRun.used+'/'+relayRun.max;
   $('retry').hidden=true;$('copyQuest').hidden=true;
   $('grab').querySelector('small').textContent=t('relayFree');
   document.querySelector('[data-i="balance"]').textContent=t('budget');
  }
- $('balance').textContent=run?3-run.used:relayRun?1-relayRun.used:data.coins;
+ $('balance').textContent=run?3-run.used:relayRun?relayRun.max-relayRun.used:data.coins;
  $('refill').hidden=special||data.coins>0;
  $('grab').disabled=!machine||machine.phase!=='ready'||(run?run.pending||!!run.outcome:relayRun?relayRun.pending||!!relayRun.outcome:data.coins<1);
  $('count').textContent=count()+'/'+TOTAL;
@@ -131,47 +132,22 @@ function showTheme(){
  }));
  requestAnimationFrame(()=>{const nav=$('themes'),on=nav.querySelector('[aria-pressed="true"]');if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:on.offsetLeft-(nav.clientWidth-on.offsetWidth)/2,behavior:'smooth'})});
 }
-function showSound(){ $('sound').textContent=data.sound?'♪':'♪̸';$('sound').setAttribute('aria-pressed',String(data.sound));}
-function unlockAudio(){
- if(!data.sound)return;
- try{audio ||= new (window.AudioContext||window.webkitAudioContext)(); if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}
+function showSound(){
+ const btn=$('sound');btn.classList.toggle('muted',!data.sound);btn.setAttribute('aria-pressed',String(data.sound));
+ if($('soundLabel'))$('soundLabel').textContent=data.sound?(data.lang?'BGM':'音乐'):(data.lang?'Muted':'静音');
+ setSoundEnabled(data.sound);
 }
-function tone(which){
- if(!data.sound||!audio||audio.state!=='running')return;
- const now=audio.currentTime;
- const note=(freq,delay,dur,vol,type='sine',endFreq=null)=>{
-  const t0=now+delay,osc=audio.createOscillator(),g=audio.createGain();
-  osc.type=type;osc.frequency.setValueAtTime(freq,t0);
-  if(endFreq)osc.frequency.exponentialRampToValueAtTime(endFreq,t0+dur);
-  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.014,dur*.25));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
-  osc.connect(g).connect(audio.destination);osc.start(t0);osc.stop(t0+dur+.02);
+function showCallout(kind){
+ const el=$('callout');if(!el)return;
+ const map={
+  perfect:[data.lang?'✦ PERFECT TIMING! +GRIP':'✦ PERFECT! 黄金时机下爪','gold'],
+  power:[data.lang?'⚡ FULL VOLTAGE CLAW!':'⚡ FULL POWER! 满电压强力爪','gold'],
+  close:[data.lang?'😱 SO CLOSE!':'😱 差一毫米！好悬','rose'],
+  win:[data.lang?'🎉 CATCH!':'🎉 一爪入魂！','mint']
  };
- const click=(delay,freq,dur,vol,q=6)=>{
-  const t0=now+delay,len=Math.max(1,Math.floor(audio.sampleRate*dur)),buf=audio.createBuffer(1,len,audio.sampleRate),ch=buf.getChannelData(0);
-  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.exp(-i/(len*.35));
-  const src=audio.createBufferSource(),filt=audio.createBiquadFilter(),g=audio.createGain();
-  src.buffer=buf;filt.type='bandpass';filt.frequency.value=freq;filt.Q.value=q;
-  g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
-  src.connect(filt).connect(g).connect(audio.destination);src.start(t0);
- };
- if(which==='tick'){note(540,0,.07,.026,'triangle',620);return;}
- if(which==='rotate'){click(0,2200,.032,.042,4);note(740,0,.055,.018,'triangle',860);return;}
- if(which==='coin'){note(1318,0,.16,.038,'sine');note(1760,.055,.26,.042,'sine');note(3520,.055,.16,.014,'triangle');return;}
- if(which==='lower'){click(0,950,.04,.045,3);note(380,.02,.46,.024,'triangle',225);note(190,.02,.46,.014,'sine',120);return;}
- if(which==='touch'){note(135,0,.11,.045,'sine',62);click(0,420,.06,.025,1.8);return;}
- if(which==='close'){click(0,1650,.045,.048,5);note(420,.01,.14,.024,'triangle',560);return;}
- if(which==='grabbed'){note(660,0,.14,.032,'sine');note(990,.05,.22,.028,'triangle');return;}
- if(which==='lift'){note(250,0,.52,.022,'triangle',430);note(500,.04,.38,.012,'sine',680);return;}
- if(which==='carry'){note(340,0,.36,.016,'triangle',390);note(510,.08,.28,.010,'sine',540);return;}
- if(which==='release'){click(0,1800,.038,.045,4);note(640,.01,.18,.026,'sine',360);return;}
- if(which==='slip'){note(520,0,.22,.034,'sine',240);click(.08,650,.07,.022,2);return;}
- if(which==='thud'){note(118,0,.095,.038,'sine',54);return;}
- if(which==='miss'){note(392,0,.19,.030,'sine',370);note(311,.13,.28,.028,'triangle',278);return;}
- if(which==='win'){
-  [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{
-   note(f,i*.085,.44,.065,'sine');note(f*2,i*.085,.28,.018,'triangle');
-  });
- }
+ const [txt,cls]=map[kind]||[];if(!txt)return;
+ el.textContent=txt;el.className='callout '+cls;el.hidden=false;
+ clearTimeout(calloutTimer);calloutTimer=setTimeout(()=>{el.hidden=true},1850);
 }
 function drawSets(){
  const box=$('sets');box.replaceChildren();
@@ -225,14 +201,14 @@ async function shareRelay(){
  if(!machine)return;
  const snap=machine.exportSnapshot(aimedToy?.id);if(!snap)return;
  const url=relayLink(location.href,snap),plushName=name(toys[snap.target]);
- const text=data.lang?`[Claw Together] I pushed "${plushName}" right to the chute edge! Take 1 free assist claw so we both win it: ${url}`:`【一起抓娃娃】我刚把「${plushName}」拖到洞口边了！送你免费 1 爪帮我补进去，抓进咱俩都有 👉 ${url}`;
+ const text=data.lang?`[Claw Together] Same 3D board challenge—can you catch "${plushName}" in 2 free claws? ${url}`:`【一起抓娃娃】给你留了一盘「${plushName}」的 3D 现场，送你 2 爪免费试手气，抓到直接入柜 👉 ${url}`;
  event('relay_share',{machine:snap.machine,target:snap.target});
  if($('relayPop'))$('relayPop').hidden=true;
  try{
-  if(navigator.share){await navigator.share({title:'一起抓娃娃 · 差你最后一爪！',text,url});return;}
+  if(navigator.share){await navigator.share({title:'一起抓娃娃 · 同盘挑战',text,url});return;}
   await navigator.clipboard.writeText(text);
-  toast($('toasts'),t('copied'),'shiny');
- }catch(e){if(e.name!=='AbortError')window.prompt(data.lang?'Copy relay message':'复制残局接力口令发给好友',text);}
+  toast($('toasts'),data.lang?'Board link copied! Send to a friend.':'✓ 同盘挑战口令已复制，发给好友试试手气！','shiny');
+ }catch(e){if(e.name!=='AbortError')window.prompt(data.lang?'Copy challenge message':'复制同盘挑战口令',text);}
 }
 $('relayBtn')?.addEventListener('click',shareRelay);
 $('relayPop')?.addEventListener('click',shareRelay);
@@ -252,7 +228,9 @@ function result(d,info={}){
   if(!relayRun.pending)return;
   relayRun.pending=false;
   if(!d){
-   relayRun.outcome='lost';tone('miss');notify('relayLost');updateMoney();showRelayPop();return;
+   if(relayRun.used>=relayRun.max){relayRun.outcome='lost';notify('relayLost');showRelayPop();}
+   else notify('miss');
+   tone('miss');updateMoney();return;
   }
   relayRun.outcome='won';
  }
@@ -276,7 +254,7 @@ function result(d,info={}){
   setM=machineOf(d.id);setNow=completeSet(data,setM);
  }
  data.misses=0;combo++;data.best=Math.max(data.best,combo);
- persist(data);updateMoney();tone('win');showTheme();
+ persist(data);updateMoney();tone('win');showCallout('win');showTheme();
  if(combo>1)toast(toasts,fill(t('combo'),{n:combo}),'combo');
  if(info.shiny)toast(toasts,t('shinyGot'),'shiny');
  if(setNow)setTimeout(()=>{toast(toasts,fill(t('setDone'),{m:themes[setM][data.lang?2:1],n:SET_REWARD}),'set');tone('win')},900);
@@ -312,14 +290,14 @@ function setPhase(p){
 function drop(){if(!machine||!machine.running||machine.phase!=='ready')return;
  if($('relayPop'))$('relayPop').hidden=true;
  if(run){if(!run.start())return;unlockAudio();if(run.used===1)event('challenge_start');machine.start();updateMoney();updateAimBadge();return}
- if(relayRun){if(relayRun.pending||relayRun.outcome||relayRun.used>=1)return;relayRun.used++;relayRun.pending=true;unlockAudio();machine.luck=0.14;tone('coin');machine.start();updateMoney();updateAimBadge();return}
+ if(relayRun){if(relayRun.pending||relayRun.outcome||relayRun.used>=relayRun.max)return;relayRun.used++;relayRun.pending=true;unlockAudio();machine.luck=0.10;tone('coin');machine.start();updateMoney();updateAimBadge();return}
  if(data.coins<1)return;unlockAudio();clearTimeout(phaseToast);$('result').hidden=true;data.coins--;data.plays++;if(data.coach)data.coach=false;
  machine.luck=luckBonus(data.misses,opConfig.luckStep);
  machine.pityActive=opConfig.pityCycle>0&&data.misses>=opConfig.pityCycle-1;
  save();tone('coin');if(!machine.start()){data.coins++;data.plays--;save();}updateMoney();updateAimBadge();}
 locale();showSound();
 try{
- machine=new Machine($('machine'),{casual:!run,config:opConfig,onPhase:setPhase,onCatch:result,onSound:tone,onTarget:(d,strong,shiny)=>{aimedToy=d;aimedStrong=strong;aimedShiny=!!shiny;updateAimBadge();if(data.coach)updateMoney();}});
+ machine=new Machine($('machine'),{casual:!run,config:opConfig,onPhase:setPhase,onCatch:result,onSound:tone,onCallout:showCallout,onTarget:(d,strong,shiny)=>{aimedToy=d;aimedStrong=strong;aimedShiny=!!shiny;updateAimBadge();if(data.coach)updateMoney();}});
  machine.setTheme(current,config?.seed,relayConfig);if(run)event('challenge_open');if(relayRun)event('relay_open');$('machine').addEventListener('lost3d',()=>{$('error').hidden=false;$('grab').disabled=true});
  notify(run?'aimGoal':relayRun?'relayGoal':data.coins?'ready':'none');updateMoney();updateAimBadge();
  // Optional server-deployed arcade-config.json override (if present and no local admin override)
