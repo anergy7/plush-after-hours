@@ -1,5 +1,6 @@
 // Shareable images, toasts and small celebration helpers. No network, no tracking.
 import {rarity} from './catalog.js';
+import {RARITY_I18N} from './i18n.js';
 
 const img=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
 const FONT='-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
@@ -38,15 +39,16 @@ export async function catchCard({d,theme,lang,shiny,owned,total,host}){
  const pic=await img(d.image);if(pic){x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30;x.drawImage(pic,-250,-300,500,500);x.shadowColor='transparent'}
  x.fillStyle='#3a2b44';x.font='800 64px '+FONT;x.fillText(lang?d.en:d.zh,0,340);
  const [rz,re,rc]=rarity[d.level];
+ const rLabel=lang>=2?RARITY_I18N[lang][d.level]:(lang?re:rz);
  x.fillStyle=rc;x.beginPath();x.roundRect(-110,370,220,44,22);x.fill();
- x.fillStyle='#2b1f33';x.font='700 24px '+FONT;x.fillText((lang?re:rz)+(shiny?(lang?' · SHINY':' · 闪光'):''),0,400);
+ x.fillStyle='#2b1f33';x.font='700 24px '+FONT;x.fillText(rLabel+(shiny?[' · 闪光',' · SHINY',' · シャイニー',' · 샤이니'][lang]:''),0,400);
  x.restore();
- if(shiny){x.fillStyle='#ffd36b';x.font='900 40px '+FONT;x.save();x.translate(W-210,300);x.rotate(.22);x.fillText(lang?'✦ SHINY ✦':'✦ 闪光款 ✦',0,0);x.restore()}
+ if(shiny){x.fillStyle='#ffd36b';x.font='900 40px '+FONT;x.save();x.translate(W-210,300);x.rotate(.22);x.fillText(['✦ 闪光款 ✦','✦ SHINY ✦','✦ シャイニー ✦','✦ 샤이니 ✦'][lang],0,0);x.restore()}
  x.fillStyle='#fff3ee';x.font='800 50px '+FONT;
- x.fillText(lang?'Caught one!':'我抓到啦！',W/2,1150);
+ x.fillText(['我抓到啦！','Caught one!','ゲットしたよ！','뽑았다!'][lang],W/2,1150);
  x.fillStyle='#cfc3dc';x.font='500 30px '+FONT;
- x.fillText(lang?('Collection '+owned+' / '+total):('收藏进度 '+owned+' / '+total),W/2,1202);
- x.fillStyle='#9e93b2';x.font='500 24px '+FONT;x.fillText((lang?'Claw Together':'一起抓娃娃')+(host?' · '+host:''),W/2,1262);
+ x.fillText((['收藏进度 ','Collection ','コレクション ','컬렉션 '][lang])+owned+' / '+total,W/2,1202);
+ x.fillStyle='#9e93b2';x.font='500 24px '+FONT;x.fillText((['一起抓娃娃','Claw Together','いっしょにクレーン','같이 뽑자'][lang])+(host?' · '+host:''),W/2,1262);
  return blob(c);
 }
 
