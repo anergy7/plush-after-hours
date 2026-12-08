@@ -5,7 +5,8 @@ export const themes=[
  ['TIDE','潮汐灯塔','Tide Lantern','小小一盏灯，照亮整片海。','A tiny lantern for a very big sea.','#8de4ed','#427caa','#152b48','≈'],
  ['ORBIT','轨道小站','Orbit Station','宇宙最后一班车，还留了座。','The last shuttle has saved you a seat.','#d3b6fa','#705cab','#2d204e','✦'],
  ['KINGDOMS','三国群英','Three Kingdoms','桃园灯火未眠，英雄化作掌心绒偶。','Under peach-garden lanterns, heroes rest in plush.','#f2c17e','#8e352e','#2b1414','⚔'],
- ['MARSH','水浒聚义','Liangshan Hall','八百里水泊夜泊，好汉今夜不醉不归。','By the misty marsh lanterns, gallant outlaws gather.','#e8c574','#3b695e','#162623','酒']
+ ['MARSH','水浒聚义','Liangshan Hall','八百里水泊夜泊，好汉今夜不醉不归。','By the misty marsh lanterns, gallant outlaws gather.','#e8c574','#3b695e','#162623','酒'],
+ ['EXPRESS','午夜铁道','Midnight Express','汽笛划过星夜站台，下一站开往温柔梦境。','Whistles echo across the moonlit platform, bound for soft dreams.','#e6b96a','#2e4359','#141d29','🚂']
 ].map(([code,zh,en,story,storyEn,accent,base,back,icon])=>[code,zh,en,story,accent,base,back,icon,storyEn]);
 
 const data=[
@@ -29,7 +30,12 @@ const data=[
  ['宋江','Song Jiang','songjiang','#f4d4b8','#8c583a',2],['鲁智深','Lu Zhishen','luzhishen','#eec7a4','#46424a',2],
  ['武松','Wu Song','wusong','#f4d2b4','#c93f35',3],['林冲','Lin Chong','linchong','#f7dcc4','#395370',3],
  ['李逵','Li Kui','likui','#b98868','#423633',1],['吴用','Wu Yong','wuyong','#fae0c7','#698399',1],
- ['扈三娘','Hu Sanniang','husanniang','#fde2d2','#d94a64',2],['燕青','Yan Qing','yanqing','#fae0c8','#4f8270',1]
+ ['扈三娘','Hu Sanniang','husanniang','#fde2d2','#d94a64',2],['燕青','Yan Qing','yanqing','#fae0c8','#4f8270',1],
+ // Machine 08: Midnight Express Train series (56..63)
+ ['蒸汽小黑头','Steamie No.1','steam','#3b3944','#d9a852',1],['绿皮慢车','Green Sleeper','greensleeper','#2f684e','#f2d16b',0],
+ ['复兴号红龙','Fuxing Red','fuxing','#ebeef2','#c93438',3],['和谐号小白','Harmony White','harmony','#f5f8fc','#4a8fd6',1],
+ ['樱花电车','Sakura Tram','sakuratram','#f5b7c6','#fff3e6',2],['东方快车','Orient Gold','orient','#223352','#e2bc6b',3],
+ ['雪国破冰号','Snowpiercer','snowtrain','#8ac4dc','#f08b3e',2],['列车长喵','Conductor Cat','conductorcat','#f2c18a','#2b3d5c',2]
 ];
 
 export const bios={
@@ -58,11 +64,19 @@ export const bios={
  52:['黑旋风铁牛，炸毛络腮胡配一对小板斧，笑起来憨态可掬。','Wild dark beard and twin mini axes, grinning ear to ear whenever food arrives.'],
  53:['智多星吴学究，左手羽扇右手金算盘，替梁山算尽天下粮草。','Feather fan and a gleaming brass abacus, quietly plotting the cleverest moves.'],
  54:['一丈青扈三娘，绯红绒球双翎冠配日月双刀，飒爽不输须眉。','Crimson pom-pom plumes and twin crescent blades — swift, bright and fearless.'],
- 55:['浪子燕小乙，鬓边簪一朵小花，抱着琵琶走遍东京汴梁的夜色。','A blossom tucked by his temple and a tiny pipa in his arms, charming every street.']
+ 55:['浪子燕小乙，鬓边簪一朵小花，抱着琵琶走遍东京汴梁的夜色。','A blossom tucked by his temple and a tiny pipa in his arms, charming every street.'],
+ 56:['黑金涂装的老式蒸汽机车，烟囱里永远冒着甜甜的棉花糖蒸汽。','A classic black-and-brass steam engine puffing sweet cotton-candy clouds.'],
+ 57:['哐当哐当开得很慢的绿皮车，车顶还顶着一只软乎乎的卧铺小枕头。','A nostalgic green sleeper car clacking gently along, topped with a cozy pillow.'],
+ 58:['银白流线鼻翼配中国红闪电飘带，全机台最爱抢着进洞的贴地飞行王。','Sleek silver nose with a crimson lightning stripe—the fastest plush on the rails.'],
+ 59:['珍珠白机身配天空蓝浪纹，发车前总是礼貌地轻轻鸣一声小喇叭。','Pearl-white body with sky-blue waves, politely tooting before every departure.'],
+ 60:['驶过海边樱花隧道的复古电车，车顶落满粉嫩花瓣和金色受电弓。','A vintage pastel tram gliding under cherry blossoms with a golden pantograph.'],
+ 61:['午夜深蓝鎏金王冠列车，连软绒车窗里都透着香槟色的烛光。','Midnight navy and champagne gold—a miniature palace on plush wheels.'],
+ 62:['穿行极地暴风雪的破冰机车，银色前铲配暖橙色探照灯，安全感拉满。','Armored glacier-blue snowplow engine with a bright arctic searchlight.'],
+ 63:['午夜站台的毛绒猫列车长，戴着金徽大盖帽，按时吹响发车铜哨。','Stationmaster cat in a gold-badged peaked cap, blowing his brass whistle on time.']
 };
 
 export const rarity=[['常见','Common','#b2dfc3'],['少见','Uncommon','#9fdff2'],['稀有','Rare','#d5b4ff'],['传说','Legendary','#ffc68f']];
-export const toys=data.map(([zh,en,kind,color,trim,level],id)=>({id,zh,en,kind,color,trim,level:level??[0,0,1,1,2,3][id%6],ip:id>=30,series:id<30?'classic':id<40?'ip':id<48?'kingdoms':'marsh',image:'./art/'+id+'.webp'}));
+export const toys=data.map(([zh,en,kind,color,trim,level],id)=>({id,zh,en,kind,color,trim,level:level??[0,0,1,1,2,3][id%6],ip:id>=30,series:id<30?'classic':id<40?'ip':id<48?'kingdoms':id<56?'marsh':'express',image:'./art/'+id+'.webp'}));
 export const TOTAL=toys.length,SET_SIZE=8,MACHINE_COUNT=themes.length;
 // Machines 0..4 keep original 6 + 2 IP residents; Machines 5 (Three Kingdoms) & 6 (Water Margin) hold 8 dedicated heroes each.
 export const members=m=>m<5?[m*6,m*6+1,m*6+2,m*6+3,m*6+4,m*6+5,30+m*2,31+m*2]:Array.from({length:8},(_,k)=>40+(m-5)*8+k);

@@ -80,14 +80,14 @@ for k in range(70):
     x, y = (k * 197) % W, (k * 113) % H
     r = 1 + (k % 3)
     d.ellipse([x, y, x + r, y + r], fill=(255, 240, 210, 120))
-pile = [(38, 640, 300, 280), (41, 890, 265, 275), (50, 770, 150, 235), (0, 560, 365, 230), (43, 1015, 375, 225), (34, 835, 400, 240)]
+pile = [(38, 640, 300, 280), (41, 890, 265, 275), (58, 770, 150, 235), (0, 560, 365, 230), (56, 1015, 375, 225), (34, 835, 400, 240)]
 for i, x, y, s in sorted(pile, key=lambda v: v[2]):
     p = plush(i, s)
     shadowed(og, p, x - p.width // 2 + 40, y - 60)
 d.rounded_rectangle([60, 70, 300, 116], 23, fill=(217, 183, 122))
 d.text((180, 93), '免费 · 点开即玩', font=font(24), fill=(37, 24, 45), anchor='mm')
 d.text((60, 150), '眠爪俱乐部', font=font(96), fill=(255, 243, 238))
-d.text((62, 272), '3D 抓娃娃 · 56 只原创与名著毛绒', font=font(38), fill=(230, 214, 240))
+d.text((62, 272), '3D 抓娃娃 · 64 只原创与主题毛绒', font=font(38), fill=(230, 214, 240))
 d.text((62, 330), '今天，也带一只回家。', font=font(32), fill=(200, 186, 214))
 d.text((62, 520), 'PLUSH AFTER HOURS', font=font(26), fill=(247, 189, 174))
 og.convert('RGB').save(DIST / 'og-image.png', optimize=True)

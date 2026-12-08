@@ -402,23 +402,29 @@ export class Machine {
     this.world.broadphase = new C.SAPBroadphase(this.world);
     this.world.solver.iterations = 12;
     this.world.allowSleep = true;
-    // Soft cotton-stuffed SPOOK contact parameters: zero bounce, high internal damping so plushies never pop!
+    // Soft cotton-stuffed SPOOK contact parameters: zero bounce, firm shell contact so plushies never clip!
     const cm = this.world.defaultContactMaterial;
-    cm.friction = 0.62;
+    cm.friction = 0.64;
     cm.restitution = 0.0;
-    cm.contactEquationStiffness = 9e5;
-    cm.contactEquationRelaxation = 6;
-    cm.frictionEquationStiffness = 6e5;
-    cm.frictionEquationRelaxation = 5;
+    cm.contactEquationStiffness = 2.4e6;
+    cm.contactEquationRelaxation = 4;
+    cm.frictionEquationStiffness = 1.2e6;
+    cm.frictionEquationRelaxation = 4;
 
     for (const [x, y, z, a, b, c] of [
+      // Playfield floor slabs (right/center + back-left behind chute)
       [0.42, -0.07, 0, 2.5, 0.14, 2.94],
       [-1.25, -0.07, -0.515, 0.84, 0.14, 1.9],
-      [-1.72, 0.5, 0, 0.07, 1.1, 2.95],
-      [1.72, 0.5, 0, 0.07, 1.1, 2.95],
-      [0, 0.5, -1.47, 3.44, 1.1, 0.07],
-      [0, 0.5, 1.47, 3.44, 1.1, 0.07],
-      [-1.25, -0.77, 1.0, 0.85, 0.11, 1.0],
+      // Full-height cabinet glass & rear walls (inward 0.09m buffer so ears/horns never clip through glass!)
+      [-1.63, 0.9, 0, 0.08, 3.6, 3.0],
+      [1.63, 0.9, 0, 0.08, 3.6, 3.0],
+      [0, 0.9, -1.38, 3.36, 3.6, 0.08],
+      [0, 0.9, 1.41, 3.36, 3.6, 0.08],
+      // Chute acrylic guard fence + chute well inner walls down to chute floor
+      [-0.83, -0.34, 0.96, 0.05, 1.04, 1.03],
+      [-1.25, -0.34, 0.45, 0.86, 1.04, 0.05],
+      // Chute floor aligned with visual well bottom
+      [-1.25, -0.54, 0.96, 0.90, 0.12, 1.04],
     ]) {
       this.staticBox(x, y, z, a, b, c);
     }
@@ -833,8 +839,8 @@ export class Machine {
       collisionFilterMask: -1,
     });
     b.angularFactor.set(0.45, 0.82, 0.45);
-    b.addShape(new C.Sphere(0.223 * scale), new C.Vec3(0, -0.09, 0));
-    b.addShape(new C.Sphere(0.205 * scale), new C.Vec3(0, 0.14, 0));
+    b.addShape(new C.Sphere(0.252 * scale), new C.Vec3(0, -0.08, 0));
+    b.addShape(new C.Sphere(0.234 * scale), new C.Vec3(0, 0.15, 0));
     b.quaternion.setFromEuler(j % 3 === 0 ? 0.18 : -0.12, ((j * 1.01) % 1.3) - 0.65, j % 2 ? 0.12 : -0.05);
     this.world.addBody(b);
 
@@ -1175,6 +1181,7 @@ export class Machine {
     this.commandOpen = 1;
     this.held = null;
     this.awarded = null;
+    this.turnCaught = false;
     this.acquiredInClose = false;
     this.slipProgress = 0;
     this.touchSounded = false;
@@ -1701,23 +1708,35 @@ export class Machine {
     if (phase === 'lift') this.startAt('carry');
     if (phase === 'carry') this.startAt('release');
     if (phase === 'release') {
-      const hit = this.awarded;
-      if (hit && inChute(hit.b.position)) {
-        this.chuteFlash = 1.0;
-        this.shake = Math.max(this.shake, 0.036);
-        this.spawnChuteSparks();
-        this.take(hit);
-        this.onCatch(hit.d, { shiny: !!hit.shiny });
-        if (Number.isInteger(hit.d.id)) {
-          const sRate = this.casual ? (this.cfg.shinyRate ?? SHINY_RATE) : 0;
-          this.spawn(hit.d.id, -0.32, -0.7, 1.15, (this.toys.length + 3) % 7, this.casual && Math.random() < sRate);
+      if (!this.turnCaught) {
+        const hit =
+          (this.awarded && this.toys.includes(this.awarded) && inChute(this.awarded.b.position) && this.awarded) ||
+          this.toys.find((q) => q !== this.held && inChute(q.b.position));
+        if (hit) {
+          this.awardPlush(hit);
+        } else {
+          this.onCatch(null);
         }
-      } else {
-        this.onCatch(null);
       }
       this.startAt('return');
     }
     if (phase === 'return') this.startAt('ready');
+  }
+
+  awardPlush(hit) {
+    if (!hit || !this.toys.includes(hit)) return;
+    this.turnCaught = true;
+    if (this.awarded === hit) this.awarded = null;
+    if (this.held === hit) this.release();
+    this.chuteFlash = 1.0;
+    this.shake = Math.max(this.shake, 0.036);
+    this.spawnChuteSparks();
+    this.take(hit);
+    this.onCatch(hit.d, { shiny: !!hit.shiny });
+    if (Number.isInteger(hit.d.id)) {
+      const sRate = this.casual ? (this.cfg.shinyRate ?? SHINY_RATE) : 0;
+      this.spawn(hit.d.id, -0.32, -0.7, 1.15, (this.toys.length + 3) % 7, this.casual && Math.random() < sRate);
+    }
   }
 
   take(q) {
@@ -1787,6 +1806,18 @@ export class Machine {
         q.b.position.set(0.57, 0.71, -0.47);
         q.b.velocity.setZero();
         q.b.wakeUp();
+      }
+    }
+
+    // Real-time optical chute drop sensor: any plush falling into the prize chute triggers catch FX & reward immediately!
+    if (this.settle > 0.5) {
+      for (let i = this.toys.length - 1; i >= 0; i--) {
+        const q = this.toys[i];
+        if (q === this.held) continue;
+        if (q.b.position.y < 0.08 && inChute(q.b.position)) {
+          this.awardPlush(q);
+          break;
+        }
       }
     }
 

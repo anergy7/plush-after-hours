@@ -265,9 +265,11 @@ export function makePlush(d) {
     'songjiang', 'luzhishen', 'wusong', 'linchong', 'likui', 'wuyong', 'husanniang', 'yanqing',
   ];
   const isHero = HEROES.includes(k);
+  const TRAINS = ['steam', 'greensleeper', 'fuxing', 'harmony', 'sakuratram', 'orient', 'snowtrain'];
+  const isTrain = TRAINS.includes(k);
   const fish = ['whale', 'narwhal', 'seal'].includes(k);
   const round = ['octopus', 'star', 'mushroom', 'donut', 'snail', 'crab', 'sunorigin'].includes(k);
-  const chibi = !fish && !round;
+  const chibi = !fish && !round && !isTrain;
 
   let headY = 0.145;
   let faceZ = 0.236;
@@ -1370,6 +1372,147 @@ export function makePlush(d) {
       ell(-0.045, 0.015, 0.235, 0.024, 0.095, 0.022, cocoa, -0.38);
       mouthStyle = 'cat';
     }
+  }
+
+  // ===== MACHINE 08: MIDNIGHT EXPRESS TRAIN SERIES (56..63) =====
+  if (isTrain) {
+    const steelMat = makeColorMat(0xd6dde6, 0);
+    const darkWheel = makeColorMat(0x28242e, 0);
+    const windowGlow = makeColorMat(0xfff1c4, 0);
+    const crimson = makeColorMat(0xc93438, 0);
+    made.push(steelMat, darkWheel, windowGlow, crimson);
+
+    // Chubby, huggable Q-version plush locomotive chassis & rounded cab!
+    const isBullet = k === 'fuxing' || k === 'harmony';
+    ell(0, -0.03, -0.02, 0.258, 0.195, 0.285, base);
+    if (isBullet) {
+      // Aerodynamic curved high-speed bullet nose
+      ell(0, -0.045, 0.145, 0.215, 0.155, 0.195, base);
+      // Sleek curved dark cockpit glass band above the eyes
+      ell(0, 0.085, 0.185, 0.165, 0.052, 0.085, darkWheel);
+      // Side lightning/wave accent stripes
+      for (const s of [-1, 1]) {
+        ell(s * 0.235, -0.035, 0.02, 0.036, 0.042, 0.245, trim);
+        ell(s * 0.215, 0.02, -0.08, 0.034, 0.045, 0.075, windowGlow);
+      }
+      // Roof diamond pantograph
+      for (const s of [-1, 1]) {
+        ell(s * 0.045, 0.225, -0.09, 0.014, 0.068, 0.014, trim, s * 0.45);
+      }
+      ell(0, 0.275, -0.09, 0.115, 0.014, 0.024, steelMat);
+    } else {
+      // Classic rounded locomotive roof cab & side glowing windows
+      ell(0, 0.115, -0.065, 0.225, 0.125, 0.195, k === 'steam' ? darkWheel : base);
+      ell(0, 0.215, -0.065, 0.238, 0.036, 0.215, trim);
+      for (const s of [-1, 1]) {
+        for (const wz of [-0.12, 0.02]) {
+          ell(s * 0.235, 0.075, wz, 0.026, 0.056, 0.048, windowGlow);
+        }
+        // Waist livery stripe
+        ell(s * 0.248, -0.045, 0.0, 0.024, 0.034, 0.245, trim);
+      }
+    }
+
+    // 4 cute plump plush wheels with brass/cream hubcaps
+    for (const s of [-1, 1]) {
+      for (const wz of [-0.145, 0.095]) {
+        const wh = new T.Mesh(new T.CylinderGeometry(0.078, 0.078, 0.048, 16), darkWheel);
+        wh.rotation.z = Math.PI / 2;
+        wh.position.set(s * 0.235, -0.175, wz);
+        wh.userData.unique = true;
+        g.add(wh);
+        ell(s * 0.262, -0.175, wz, 0.016, 0.036, 0.036, k === 'steam' || k === 'orient' ? gold : milk);
+      }
+    }
+
+    // Front glowing twin brass headlights / bumper
+    for (const s of [-1, 1]) {
+      ell(s * 0.115, -0.115, 0.258, 0.038, 0.038, 0.024, gold);
+      ell(s * 0.115, -0.115, 0.275, 0.026, 0.026, 0.014, windowGlow);
+    }
+
+    if (k === 'steam') {
+      // Classic tall smokestack + cotton puff cloud + red cowcatcher + brass boiler bell!
+      const stack = new T.Mesh(new T.CylinderGeometry(0.058, 0.042, 0.17, 16), darkWheel);
+      stack.position.set(0, 0.235, 0.135);
+      stack.userData.unique = true;
+      g.add(stack);
+      ell(0, 0.315, 0.135, 0.068, 0.022, 0.068, gold);
+      // Cotton-candy steam puff floating above funnel!
+      ell(0, 0.385, 0.11, 0.075, 0.058, 0.068, milk);
+      ell(-0.055, 0.415, 0.06, 0.055, 0.044, 0.052, milk);
+      ell(0, 0.195, 0.025, 0.042, 0.042, 0.042, gold); // boiler dome bell
+      ell(0, -0.175, 0.268, 0.185, 0.048, 0.065, crimson); // red cowcatcher bumper
+      mouthStyle = 'open';
+    }
+    if (k === 'greensleeper') {
+      // Cozy plush sleeper pillow strapped on roof!
+      ell(0, 0.275, -0.05, 0.135, 0.055, 0.095, milk, 0.08);
+      ell(0, 0.275, -0.05, 0.032, 0.058, 0.098, trim, 0.08);
+      eyeStyle = 'happy';
+      mouthStyle = 'smile';
+    }
+    if (k === 'fuxing') {
+      // Iconic golden CR nose badge & crimson nose band
+      ell(0, -0.01, 0.285, 0.058, 0.032, 0.018, gold);
+      ell(0, -0.135, 0.255, 0.195, 0.035, 0.085, crimson);
+      mouthStyle = 'smile';
+    }
+    if (k === 'harmony') {
+      ell(0, -0.135, 0.255, 0.195, 0.035, 0.085, trim);
+      eyeStyle = 'happy';
+      mouthStyle = 'smile';
+    }
+    if (k === 'sakuratram') {
+      // Cherry blossom flowers blooming on the tram roof + golden pantograph!
+      for (const s of [-1, 1]) ell(s * 0.045, 0.275, -0.06, 0.014, 0.065, 0.014, gold, s * 0.48);
+      ell(0, 0.325, -0.06, 0.12, 0.014, 0.022, gold);
+      flower(-0.12, 0.255, 0.06, 1.35, base, gold);
+      flower(0.11, 0.265, 0.02, 1.15, milk, gold);
+      mouthStyle = 'cat';
+    }
+    if (k === 'orient') {
+      // Luxury champagne-gold crown emblem on roof + gilt headlight trim
+      ell(0, 0.275, -0.04, 0.095, 0.042, 0.085, gold);
+      for (let j = -1; j <= 1; j++) ell(j * 0.052, 0.322, -0.01, 0.024, 0.052, 0.022, gold, -j * 0.22, cone);
+      star(0, 0.145, 0.235, 0.038, gold);
+      mouthStyle = 'smile';
+    }
+    if (k === 'snowtrain') {
+      // Silver V-shaped arctic snowplow blade + top searchlight!
+      ell(0, -0.165, 0.275, 0.225, 0.068, 0.082, steelMat);
+      ell(0, -0.125, 0.272, 0.205, 0.025, 0.072, trim);
+      ell(0, 0.265, 0.095, 0.055, 0.048, 0.055, trim);
+      ell(0, 0.265, 0.142, 0.040, 0.040, 0.016, windowGlow);
+      mouthStyle = 'smile';
+    }
+
+    headY = 0.005;
+    faceZ = isBullet ? 0.325 : 0.278;
+    eyeSpan = 0.092;
+    eyeY = 0.018;
+  }
+
+  if (k === 'conductorcat') {
+    // Cozy ginger railway stationmaster cat in navy peaked cap, red bowtie & brass whistle!
+    const crimson = makeColorMat(0xc93438, 0);
+    made.push(crimson);
+    for (const s of [-1, 1]) {
+      ell(s * 0.165, 0.335, -0.005, 0.072, 0.105, 0.048, base, -s * 0.28, cone);
+      ell(s * 0.165, 0.322, 0.03, 0.036, 0.058, 0.02, cream, -s * 0.28, cone);
+    }
+    // Navy conductor peaked cap with golden badge & visor
+    const cap = new T.Mesh(new T.CylinderGeometry(0.185, 0.145, 0.095, 18), trim);
+    cap.position.set(0, 0.365, -0.005);
+    cap.userData.unique = true;
+    g.add(cap);
+    ell(0, 0.315, 0.125, 0.145, 0.022, 0.095, cocoa); // cap visor
+    star(0, 0.365, 0.165, 0.034, gold);
+    // Navy conductor jacket collar & red bowtie + brass whistle!
+    cape(trim, gold, -0.105);
+    bow(0, -0.025, 0.215, 1.05, crimson, gold);
+    ell(0.215, -0.095, 0.185, 0.048, 0.032, 0.032, gold, -0.35);
+    mouthStyle = 'cat';
   }
 
   // ===== UGC / AI PLUSH CREATOR CUSTOMIZATION LAYER =====

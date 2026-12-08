@@ -66,6 +66,7 @@ export function tiles(theme, cx, cz, w, h) {
     ORBIT: ['#a8b0c4', '#9aa2b8'],
     KINGDOMS: ['#b89b82', '#ab8d74'],
     MARSH: ['#8ba698', '#7d988a'],
+    EXPRESS: ['#9ea9b5', '#8f9ba8'],
   };
   const [cA, cB] = palette[theme[0]] || ['#98b0aa', '#8ca49e'];
   x.fillStyle = '#ddd3bc';
@@ -312,6 +313,31 @@ export function mural(x, t, w, h) {
       }
       x.fillStyle = '#ffe3a8';
       x.fillRect(a + ww * 0.5 - 6, top + 12, 12, 16);
+    } else if (t[0] === 'EXPRESS') {
+      // Grand stone viaduct arches, glowing midnight train cars & floating steam puffs
+      x.fillStyle = '#182433';
+      x.fillRect(a - 10, b - 18, 114, 120);
+      x.fillStyle = t[5];
+      x.beginPath();
+      x.arc(a + 44, b + 36, 32, Math.PI, 0);
+      x.lineTo(a + 76, b + 96);
+      x.lineTo(a + 12, b + 96);
+      x.closePath();
+      x.fill();
+      // Illuminated vintage railway coach windows passing on the viaduct
+      x.fillStyle = '#24354a';
+      x.fillRect(a - 2, b - 44, 96, 26);
+      x.strokeStyle = '#e6b96a';
+      x.lineWidth = 1.4;
+      x.strokeRect(a - 2, b - 44, 96, 26);
+      for (let wj = 0; wj < 4; wj++) {
+        x.fillStyle = '#ffe4a6';
+        x.fillRect(a + 8 + wj * 21, b - 38, 13, 12);
+      }
+      if (i % 2 === 0) {
+        oval(a + 32, b - 68, 22, 11, '#fff6e026');
+        oval(a + 52, b - 82, 16, 8, '#fff6e01c');
+      }
     } else {
       const tower = t[0] === 'TIDE';
       const ww = tower ? 22 : 48 + (i % 3) * 7;

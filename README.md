@@ -12,7 +12,7 @@ python3 -m http.server 8080 --directory dist
 node --test tools/*.test.mjs
 ```
 
-Tap a toy or use the direction pad to line up. Drag the glass to orbit and pinch to zoom. The diamond cycles viewpoints; undo resets the view. Use both curved arrows to rotate the claw. Keyboard: arrows/WASD, Q/E, Space. Open the shelf for the 56-entry index and individual counts. First captures return two coins, repeat captures one; refill is always free after running out. The site stores your balance, locale, sound, machine, admin parameters, custom AI plushies and catches on this device.
+Tap a toy or use the direction pad to line up. Drag the glass to orbit and pinch to zoom. The diamond cycles viewpoints; undo resets the view. Use both curved arrows to rotate the claw. Keyboard: arrows/WASD, Q/E, Space. Open the shelf for the 64-entry index and individual counts. First captures return two coins, repeat captures one; refill is always free after running out. The site stores your balance, locale, sound, machine, admin parameters, custom AI plushies and catches on this device.
 
 ## Design and implementation
 
@@ -42,7 +42,12 @@ Tap a toy or use the direction pad to line up. Drag the glass to orbit and pinch
 - **三国群英 & 水浒聚义系列（7 台娃娃机 · 56 只官方图鉴）**：新增 06 号机台「三国群英」（刘备、关羽、张飞、诸葛亮、赵云、曹操、周瑜、吕布，`40..47`）与 07 号机台「水浒聚义」（宋江、鲁智深、武松、林冲、李逵、吴用、扈三娘、燕青，`48..55`），配备专属飞檐牌楼灯笼机柜背板、Q 版毛绒古装/盔甲/兵器部件建模与角色判词小传。
 - **可调抓率与运营管理后台（`dist/admin.html` + `dist/config.js`）**：将默认街机抓中率收敛至更有挑战与成就感的 **~32%**（对准前提下），并提供独立管理后台 `/admin.html`。支持实时调节三爪握持功率（`clawPower`）、抓取甜区半径（`sweetSpot`）、天车回程晃动脱落率（`carryShake`）、点按瞄准微偏（`tapJitter`）、稀有度重量惩罚（`rarityWeight`）、保底周期（`pityCycle`）、闪光款概率与代币经济参数；支持一键导出 `arcade-config.json` 放到 `dist/` 根目录覆盖全站默认参数。同局挑战（`?challenge=1`）固定使用 `TOURNAMENT_CONFIG` 保证公平复现。
 - **AI 造娃工坊（`dist/ugc.js` + 首页「✦ 造娃工坊」）**：玩家输入一句话角色设定，即可生成结构化 **Plush DNA JSON**（体型、配色、脸型、国风/潮玩帽饰、服饰与手持道具），实时在 WebGL 渲染 3D 毛绒预览与立绘，并一键投入当前娃娃机真实物理抓取。支持在 `/admin.html` 配置任意 OpenAI 兼容大模型 API（Endpoint / Model / Key），未配置时自动降级到本地中英文语义解析器，零门槛可用。
-- **多端发布与增长策略**：详见 `docs/04-GROWTH-ROADMAP.md`（网页版先发验证 → 微信小游戏主力裂变 → Steam 商业化评估与运营飞轮）。
+- **多端发布与增长策略**：详见 `docs/04-GROWTH-ROADMAP.md`（四层纵深护城河、残局博弈、创作者机台网络、虚实闭环与三波亚文化冷启动）。
+
+## v0.5 · 火车系列机台与物理防穿模/取物口光学传感器升级
+
+- **08 · 午夜铁道（`EXPRESS` · 8 台机台 / 64 只官方图鉴）**：新增 8 只 Q 版毛绒火车与铁道角色（蒸汽小黑头、绿皮慢车、复兴号红龙、和谐号小白、樱花电车、东方快车、雪国破冰号、列车长喵，`56..63`），配星夜高架桥与复古列车背板。
+- **物理防穿模与取物口光学传感器修复**：将机柜四面玻璃碰撞墙升级为全高并内缩 `0.09m` 防探出安全边距，补齐取物口亚克力护栏与落洞四壁实体碰撞体，提升毛绒球体接触刚度（保持零弹性不跳跃）；同时在 `tick()` 中加入实时取物口红外掉入检测，任何落入取物口的娃娃（含边缘滑落与推撞掉入）都会立即触发灯光、3D 烟花、音效与收获结果卡，杜绝落洞不结算问题。
 
 ## WeChat mini-game port
 

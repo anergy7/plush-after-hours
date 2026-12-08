@@ -8,7 +8,7 @@ export function gripScore(pose,claw,rarity){
  if(dist>.43||dy>.37)return -Infinity;
  return 1-dist*2.3-dy*.6+.04*Math.cos(3*(Math.atan2(dz,dx)+claw.angle))-rarity*.075;
 }
-export function inChute(pose){return pose.y<.48&&Math.hypot(pose.x-CHUTE.x,pose.z-CHUTE.z)<.62}
+export function inChute(pose){return pose.y<.48&&pose.x<-.82&&pose.x>-1.72&&pose.z>.43&&pose.z<1.50}
 export function creditCatch(save,id){
  const first=!save.owned[id],reward=first?2:1;
  save.owned[id]=Math.min(999999,(save.owned[id]||0)+1);
