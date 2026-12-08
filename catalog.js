@@ -6,7 +6,8 @@ export const themes=[
  ['ORBIT','轨道小站','Orbit Station','宇宙最后一班车，还留了座。','The last shuttle has saved you a seat.','#d3b6fa','#705cab','#2d204e','✦'],
  ['KINGDOMS','三国群英','Three Kingdoms','桃园灯火未眠，英雄化作掌心绒偶。','Under peach-garden lanterns, heroes rest in plush.','#f2c17e','#8e352e','#2b1414','⚔'],
  ['MARSH','水浒聚义','Liangshan Hall','八百里水泊夜泊，好汉今夜不醉不归。','By the misty marsh lanterns, gallant outlaws gather.','#e8c574','#3b695e','#162623','酒'],
- ['EXPRESS','午夜铁道','Midnight Express','汽笛划过星夜站台，下一站开往温柔梦境。','Whistles echo across the moonlit platform, bound for soft dreams.','#e6b96a','#2e4359','#141d29','🚂']
+ ['EXPRESS','午夜铁道','Midnight Express','汽笛划过星夜站台，下一站开往温柔梦境。','Whistles echo across the moonlit platform, bound for soft dreams.','#e6b96a','#2e4359','#141d29','🚂'],
+ ['AERO','航模奇物馆','Model Hangar','经典飞机与复古微缩模型，精致涂装一眼入迷。','Classic aircraft and retro scale miniatures crafted to collect.','#7cc6fe','#34495e','#16222e','✈']
 ].map(([code,zh,en,story,storyEn,accent,base,back,icon])=>[code,zh,en,story,accent,base,back,icon,storyEn]);
 
 const data=[
@@ -35,7 +36,12 @@ const data=[
  ['蒸汽小黑头','Steamie No.1','steam','#3b3944','#d9a852',1],['绿皮慢车','Green Sleeper','greensleeper','#2f684e','#f2d16b',0],
  ['复兴号红龙','Fuxing Red','fuxing','#ebeef2','#c93438',3],['和谐号小白','Harmony White','harmony','#f5f8fc','#4a8fd6',1],
  ['樱花电车','Sakura Tram','sakuratram','#f5b7c6','#fff3e6',2],['东方快车','Orient Gold','orient','#223352','#e2bc6b',3],
- ['雪国破冰号','Snowpiercer','snowtrain','#8ac4dc','#f08b3e',2],['列车长喵','Conductor Cat','conductorcat','#f2c18a','#2b3d5c',2]
+ ['雪国破冰号','Snowpiercer','snowtrain','#8ac4dc','#f08b3e',2],['列车长喵','Conductor Cat','conductorcat','#f2c18a','#2b3d5c',2],
+ // Machine 09: Aero & Retro Scale Models (64..71) — non-plush hard-surface miniatures!
+ ['红白双翼机','Red Biplane','biplane','#d9413b','#f7f4ec',1],['银翼客机','Sky Jetliner','jetliner','#f2f5f9','#3a82d6',2],
+ ['超音速战机','Stealth Jet','fighter','#586475','#f2b749',3],['救援直升机','Rescue Heli','heli','#f27435','#f7f5f0',1],
+ ['旁轴胶片机','Retro Camera','camera','#2e3138','#d8dce3',2],['掌上游戏机','Pocket Boy','console','#e5e2d9','#7c4dff',1],
+ ['复古随身听','Tape Walkman','walkman','#3c78c8','#d9dfe8',2],['意式咖啡机','Mini Espresso','espresso','#c93d42','#dfe3e8',3]
 ];
 
 export const bios={
@@ -72,11 +78,19 @@ export const bios={
  60:['驶过海边樱花隧道的复古电车，车顶落满粉嫩花瓣和金色受电弓。','A vintage pastel tram gliding under cherry blossoms with a golden pantograph.'],
  61:['午夜深蓝鎏金王冠列车，连软绒车窗里都透着香槟色的烛光。','Midnight navy and champagne gold—a miniature palace on plush wheels.'],
  62:['穿行极地暴风雪的破冰机车，银色前铲配暖橙色探照灯，安全感拉满。','Armored glacier-blue snowplow engine with a bright arctic searchlight.'],
- 63:['午夜站台的毛绒猫列车长，戴着金徽大盖帽，按时吹响发车铜哨。','Stationmaster cat in a gold-badged peaked cap, blowing his brass whistle on time.']
+ 63:['午夜站台的毛绒猫列车长，戴着金徽大盖帽，按时吹响发车铜哨。','Stationmaster cat in a gold-badged peaked cap, blowing his brass whistle on time.'],
+ 64:['经典红白双翼螺旋桨航模，机头银桨迎风欲转，充满飞行黄金年代的浪漫。','Vintage red-and-cream biplane miniature with a polished silver nose propeller.'],
+ 65:['珍珠白流线民航客机模型，蓝金涂装腰线配双发涡扇引擎，随时准备起飞。','Sleek pearl-white airliner model with azure livery stripes and twin turbofans.'],
+ 66:['钛灰隐身三角翼超音速战机模型，琥珀镀膜座舱盖与双垂尾锋芒毕露。','Titanium-gray delta-wing stealth jet model with an amber-tinted canopy.'],
+ 67:['高可视度暖橙白涂装救援直升机模型，顶部十字旋翼与防滑起落撬细节拉满。','High-visibility orange-and-white rescue helicopter miniature with twin rotor blades.'],
+ 68:['银黑经典金属旁轴胶片相机模型，多层蓝紫镀膜镜头与红点快门手感绝佳。','Classic silver-and-black rangefinder film camera with a coated glass lens.'],
+ 69:['童年回忆里的复古灰白掌机模型，像素绿屏配紫红按键，开机声仿佛就在耳边。','Nostalgic handheld game console miniature with a classic green dot-matrix screen.'],
+ 70:['钴蓝拉丝金属磁带随身听模型，透明窗里还能看见双卷轴缓缓转动。','Cobalt-blue brushed-metal cassette player miniature with visible twin reels.'],
+ 71:['复古奶油红意式半自动咖啡机模型，镀铬冲煮头下放着一只精致小白杯。','Retro crimson espresso machine miniature with chrome group head and tiny cup.']
 };
 
 export const rarity=[['常见','Common','#b2dfc3'],['少见','Uncommon','#9fdff2'],['稀有','Rare','#d5b4ff'],['传说','Legendary','#ffc68f']];
-export const toys=data.map(([zh,en,kind,color,trim,level],id)=>({id,zh,en,kind,color,trim,level:level??[0,0,1,1,2,3][id%6],ip:id>=30,series:id<30?'classic':id<40?'ip':id<48?'kingdoms':id<56?'marsh':'express',image:'./art/'+id+'.webp'}));
+export const toys=data.map(([zh,en,kind,color,trim,level],id)=>({id,zh,en,kind,color,trim,level:level??[0,0,1,1,2,3][id%6],ip:id>=30,series:id<30?'classic':id<40?'ip':id<48?'kingdoms':id<56?'marsh':id<64?'express':'aero',image:'./art/'+id+'.webp'}));
 export const TOTAL=toys.length,SET_SIZE=8,MACHINE_COUNT=themes.length;
 // Machines 0..4 keep original 6 + 2 IP residents; Machines 5 (Three Kingdoms) & 6 (Water Margin) hold 8 dedicated heroes each.
 export const members=m=>m<5?[m*6,m*6+1,m*6+2,m*6+3,m*6+4,m*6+5,30+m*2,31+m*2]:Array.from({length:8},(_,k)=>40+(m-5)*8+k);

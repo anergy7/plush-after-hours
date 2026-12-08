@@ -5,23 +5,24 @@
 <link rel="icon" href="./icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="一起抓娃娃">
 <link rel="stylesheet" href="./style.css"><script>try{var m=localStorage.getItem('claw-mode');m=(m==='night'||m==='light'||m==='gallery')?m:'gallery';document.documentElement.dataset.mode=m;document.querySelector('meta[name=theme-color]').setAttribute('content',m==='night'?'#0a0908':m==='light'?'#fff7f2':'#f4f5f7')}catch(e){document.documentElement.dataset.mode='gallery'}</script></head>
 <body>
-<div id="curtain" class="curtain" role="button" tabindex="0" aria-label="进入游戏" onclick="this.classList.add('open');setTimeout(()=>this.remove(),1200)"><i class="drape l"></i><i class="drape r"></i><div class="curtain-inner"><div class="c-cast"><img src="./art/0.webp" alt=""><img src="./art/41.webp" alt=""><img src="./art/38.webp" alt=""><img src="./art/58.webp" alt=""><img src="./art/12.webp" alt=""></div><p class="c-eyebrow">CLAW TOGETHER · LUXE ARCADE</p><h2 class="c-title" data-i="title">一起抓娃娃</h2><i class="c-line"></i><p class="c-sub" data-i="castSub">8 台主题机 · 64 位毛绒住客</p><span class="c-enter" data-i="enter">轻触开启营业 · TAP TO ENTER</span></div></div>
+<div id="curtain" class="curtain" role="button" tabindex="0" aria-label="进入游戏" onclick="this.classList.add('open');setTimeout(()=>this.remove(),1200)"><i class="drape l"></i><i class="drape r"></i><div class="curtain-inner"><div class="c-cast"><img src="./art/0.webp" alt=""><img src="./art/41.webp" alt=""><img src="./art/38.webp" alt=""><img src="./art/58.webp" alt=""><img src="./art/64.webp" alt=""></div><p class="c-eyebrow">CLAW TOGETHER · ARCADE</p><h2 class="c-title" data-i="title">一起抓娃娃</h2><i class="c-line"></i><p class="c-sub" data-i="castSub">9 台主题机 · 72 款毛绒与模型</p><span class="c-enter" data-i="enter">轻触开启营业 · TAP TO ENTER</span></div></div>
 <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="bar">
  <a class="logo" href="./" aria-label="Claw Together"><span class="logoicon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="12" r="4.2" fill="currentColor"/><path d="M12.4 14.2 7.6 20.5l2.6 4.8M19.6 14.2l4.8 6.3-2.6 4.8M16 16.2v6.6l-1.8 3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logotext"><b data-i="title">一起抓娃娃</b><small>CLAW TOGETHER</small></span></a>
  <div class="bartools">
-  <button id="album" class="album-btn"><span class="cab-icon" aria-hidden="true">❖</span><span data-i="collection" class="album-label">收藏柜</span><b id="count">0/64</b></button>
+  <button id="modeQuick" class="icon-btn" aria-label="切换主题" title="切换主题">◐</button>
+  <button id="lang" class="icon-btn" aria-label="Switch language">中</button>
+  <button id="album" class="album-btn"><span class="cab-icon" aria-hidden="true">❖</span><span data-i="collection" class="album-label">收藏柜</span><b id="count">0/72</b></button>
   <button id="moreBtn" class="icon-btn more-btn" aria-label="更多" aria-haspopup="true" aria-expanded="false" title="更多">⋯</button>
   <div id="moreMenu" class="more-menu" hidden>
    <div class="menu-sec"><small data-i="themeLabel">界面主题</small><div class="theme-seg"><button type="button" data-set-mode="gallery" data-i="modeGallery">明黄画廊</button><button type="button" data-set-mode="light" data-i="modeLight">奶油盲盒</button><button type="button" data-set-mode="night" data-i="modeNight">黑金夜间</button></div></div>
-   <div class="menu-row"><button id="sound" class="menu-item sound-pill" aria-label="音乐与音效"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="soundLabel">音乐</span></button><button id="lang" class="menu-item" aria-label="Switch language">中</button></div>
-   <button id="workshopBtn" class="menu-item menu-full"><span class="cab-icon" aria-hidden="true">✦</span><span data-i="workshop">造娃工坊</span></button>
-   <div class="menu-row menu-sub"><a href="./admin.html" class="menu-item" data-i="admin">管理后台</a><button id="shareMenu" type="button" class="menu-item" data-i="share">分享游戏</button></div>
+   <div class="menu-row"><button id="sound" class="menu-item sound-pill" aria-label="音乐与音效"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="soundLabel">音乐</span></button><button id="workshopBtn" class="menu-item"><span class="cab-icon" aria-hidden="true">✦</span><span data-i="workshop">造娃工坊</span></button></div>
+   <button id="relayBtn" class="menu-item menu-full" type="button" data-i="relayCta">✦ 邀好友同台挑战这盘</button>
+   <button id="share" type="button" class="menu-item menu-full" data-i="share">分享游戏</button>
   </div>
  </div>
 </header>
 <main>
-<section class="intro"><p class="eyebrow"><i></i><span data-i="open">好友接力营业</span><span class="slash">/</span><span>CO-OP RELAY</span></p><h1 data-i="title">一起抓娃娃<span>.</span></h1><p data-i="tag">我推到洞口了，差你最后一爪！</p></section>
 <div class="game">
  <section class="left">
   <div class="scene-shell">
@@ -29,6 +30,7 @@
    <div class="scene-vignette" aria-hidden="true"></div>
    <div class="scene-top"><span id="themeCode">MACHINE 01</span></div>
    <div id="aimTarget" class="aim-target" hidden><img id="aimImg" alt=""><div><b id="aimName"></b><small id="aimMeta"></small></div></div>
+   <button id="gift" class="stage-gift" type="button" hidden></button>
    <div class="view-controls"><button id="view" title="切换视角" aria-label="切换视角">◈</button><button id="homeView" title="重置视角" aria-label="重置视角">↺</button></div>
    <div id="callout" class="callout" aria-live="polite" hidden></div>
    <div id="result" role="status" aria-live="polite" hidden></div>
@@ -40,25 +42,22 @@
   <nav id="themes" class="themes" aria-label="机台"></nav>
  </section>
  <aside class="console">
-  <div class="console-top"><div class="eyebrow"><i></i> <span data-i="machineLabel">当前机台</span></div><div id="themeNumber">01 / 08</div></div>
+  <div class="console-top"><div class="eyebrow"><i></i> <span data-i="machineLabel">当前机台</span></div><div id="themeNumber">01 / 09</div></div>
   <h2 id="themeName">月光旅店</h2><div id="themeStory">月亮下班以后，小动物在这里留宿。</div>
   <section id="mission" hidden aria-live="polite"><img id="goalArt" alt=""><div><small data-i="challengeTitle"></small><strong id="goalName"></strong><span id="missionText"></span></div><div class="mission-actions"><button id="copyQuest" data-i="copyQuest"></button><button id="retry" data-i="retry" hidden></button><a id="lobby" href="./" data-i="lobby"></a></div></section>
   <div id="invalid" hidden role="alert"><span data-i="invalid"></span> <a href="./" data-i="lobby"></a></div>
   <div class="hud">
-   <div class="coins"><span class="coin-mark" aria-hidden="true">✦</span><div><span data-i="balance">金币余额</span><strong id="balance">20</strong></div><button id="gift" class="gift-pill" hidden></button><button id="refill" data-i="refill" hidden>补充 10</button><span class="free" data-i="free">免费游玩</span></div>
-   <div id="luck" class="luck" hidden><b></b><span class="pips"></span></div>
+   <div class="coins"><span class="coin-mark" aria-hidden="true">✦</span><div><span data-i="balance">金币</span><strong id="balance">20</strong></div><button id="refill" data-i="refill" hidden>补充 10</button></div>
+   <div class="status" id="status" role="status" aria-live="polite"><i></i><span>加载机台…</span></div>
   </div>
   <div class="controller">
    <div class="deck"><div class="deckhead"><span data-i="align">对准玩偶</span><small>01 — AIM</small></div><div class="move-deck"><div class="pad" role="group" aria-label="移动抓爪"><button class="up" data-move="up" aria-label="向里">▲︎</button><button class="leftbtn" data-move="left" aria-label="向左">◀︎</button><span class="center-dot"></span><button class="rightbtn" data-move="right" aria-label="向右">▶︎</button><button class="down" data-move="down" aria-label="向外">▼︎</button></div><div class="turn"><button id="rotateLeft" aria-label="逆时针旋转">↶</button><button id="rotateRight" aria-label="顺时针旋转">↷</button><small data-i="rotate">旋转抓爪</small></div></div></div>
-   <button id="grab" class="grab" disabled><span class="grab-ring" aria-hidden="true">◎</span><b data-i="grab">放下抓爪</b><small data-i="cost">1 金币</small></button>
+   <div class="grab-wrap" id="luck"><svg class="luck-arc" viewBox="0 0 120 120" aria-hidden="true"><circle class="luck-bg" cx="60" cy="60" r="56"/><circle class="luck-fg" id="luckFg" cx="60" cy="60" r="56"/></svg><button id="grab" class="grab" disabled><span class="grab-ring" aria-hidden="true">◎</span><b data-i="grab">放下抓爪</b><small data-i="cost">1 金币</small></button></div>
   </div>
-  <div class="status" id="status" role="status" aria-live="polite"><i></i><span>加载机台…</span></div>
-  <button id="relayBtn" class="relay-btn" type="button" data-i="relayCta">✦ 邀好友同台挑战这盘</button>
   <button id="createQuest" data-i="createQuest" hidden></button>
   <div class="keyboard" data-i="keys">方向键 / WASD 移动 · Q/E 旋转 · 空格抓取</div>
  </aside>
 </div>
-<footer><span>CLAW TOGETHER · RELAY ARCADE</span><span data-i="local">本地存档 · 不涉及真实货币</span><div class="foot-links"><a href="./admin.html" class="admin-link" data-i="admin">管理后台</a><button id="share" data-i="share">分享游戏</button></div></footer>
 </main>
 <dialog id="collection"><div class="modal"><div class="sheet-handle" aria-hidden="true"></div><div class="modal-top"><div><div class="eyebrow">THE PLUSH ARCHIVE</div><h2 data-i="collection">收藏柜</h2></div><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div><div class="tabs"><button id="owned" data-i="owned">我的收藏</button><button id="dex" data-i="dex">完整图鉴</button><span id="progress">0 / 64</span><button id="cardExport" data-i="card">下载收藏卡</button></div><div id="cardPreview" hidden><img id="cardArt" alt=""><a id="cardSave" download="claw-together-collection.png" data-i="saveCard">保存 PNG</a></div><div id="sets" class="sets"></div><div id="grid"></div></div></dialog>
 <dialog id="workshop"><div class="modal"><div class="sheet-handle" aria-hidden="true"></div><div class="modal-top"><div><div class="eyebrow">AI PLUSH ATELIER</div><h2 data-i="workshop">造娃工坊</h2></div><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>

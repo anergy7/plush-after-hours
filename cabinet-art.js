@@ -67,6 +67,7 @@ export function tiles(theme, cx, cz, w, h) {
     KINGDOMS: ['#b89b82', '#ab8d74'],
     MARSH: ['#8ba698', '#7d988a'],
     EXPRESS: ['#9ea9b5', '#8f9ba8'],
+    AERO: ['#a8bed1', '#99b0c4'],
   };
   const [cA, cB] = palette[theme[0]] || ['#98b0aa', '#8ca49e'];
   x.fillStyle = '#ddd3bc';
@@ -338,6 +339,20 @@ export function mural(x, t, w, h) {
         oval(a + 32, b - 68, 22, 11, '#fff6e026');
         oval(a + 52, b - 82, 16, 8, '#fff6e01c');
       }
+    } else if (t[0] === 'AERO') {
+      // Modern aviation hangar arches & runway beacon lights
+      x.fillStyle = '#1b2c3d';
+      x.beginPath();
+      x.arc(a + 44, b + 16, 46, Math.PI, 0);
+      x.lineTo(a + 90, b + 96);
+      x.lineTo(a - 2, b + 96);
+      x.closePath();
+      x.fill();
+      x.strokeStyle = '#7cc6fe66';
+      x.lineWidth = 1.5;
+      x.stroke();
+      oval(a + 44, b - 28, 3.2, 3.2, '#7cc6fe');
+      oval(a + 44, b - 28, 9, 9, '#7cc6fe33');
     } else {
       const tower = t[0] === 'TIDE';
       const ww = tower ? 22 : 48 + (i % 3) * 7;
