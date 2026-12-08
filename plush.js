@@ -171,6 +171,8 @@ function fabricTextures() {
 const eyeMat = new T.MeshStandardMaterial({ color: 0x221728, roughness: 0.12 });
 eyeMat.userData.bucket = 1;
 const glintMat = new T.MeshBasicMaterial({ color: 0xffffff });
+// Live (unbaked) glossy eye bead material: deep candy-black with a lacquered clearcoat.
+const eyeGlossMat = new T.MeshPhysicalMaterial({ color: 0x1c1222, roughness: 0.06, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05 });
 glintMat.userData.bucket = 1;
 const noseMat = new T.MeshStandardMaterial({ color: 0x3a2535, roughness: 0.45 });
 noseMat.userData.bucket = 0;
@@ -1613,11 +1615,16 @@ export function makePlush(d) {
     const ux = ex + s * eyeSpan;
     if (eyeStyle === 'glossy') {
       const bead = stud(ux, eyeY, eyeSize, eyeSize * 1.12, eyeSize * 0.72, eyeMat, -0.002);
+      bead.userData.eye = 'bead';
       // Primary big upper-left sparkle catchlight + tiny lower-right jewel sparkle!
       const g1 = new T.Vector3(-eyeSize * 0.28, eyeSize * 0.34, eyeSize * 0.64).applyQuaternion(bead.quaternion).add(bead.position);
-      ell(g1.x, g1.y, g1.z, eyeSize * 0.30, eyeSize * 0.32, eyeSize * 0.16, glintMat);
+      const gl1 = ell(g1.x, g1.y, g1.z, eyeSize * 0.30, eyeSize * 0.32, eyeSize * 0.16, glintMat);
+      gl1.quaternion.copy(bead.quaternion);
+      gl1.userData.eye = 'glint';
       const g2 = new T.Vector3(eyeSize * 0.24, -eyeSize * 0.24, eyeSize * 0.62).applyQuaternion(bead.quaternion).add(bead.position);
-      ell(g2.x, g2.y, g2.z, eyeSize * 0.14, eyeSize * 0.14, eyeSize * 0.10, glintMat);
+      const gl2 = ell(g2.x, g2.y, g2.z, eyeSize * 0.14, eyeSize * 0.14, eyeSize * 0.10, glintMat);
+      gl2.quaternion.copy(bead.quaternion);
+      gl2.userData.eye = 'glint';
     } else if (eyeStyle === 'happy') {
       // Adorable upturned ^ ^ plush smile eyes
       stitchArc([
@@ -1724,8 +1731,14 @@ export function stuffedToy(d) {
       return seed / 4294967296;
     };
 
+    const eyeParts = [];
     source.traverse((o) => {
       if (!o.isMesh) return;
+      // Glossy safety eyes stay as separate live parts so they can blink, widen and squeeze shut.
+      if (o.userData.eye) {
+        eyeParts.push({ kind: o.userData.eye, matrix: o.matrixWorld.clone() });
+        return;
+      }
       const geo = o.geometry;
       const attrs = geo.attributes;
       const bucket = o.material.userData?.bucket ?? 0;
@@ -1870,15 +1883,26 @@ export function stuffedToy(d) {
     );
 
     source.userData.dispose();
-    patterns.set(cacheKey, meshes);
+    patterns.set(cacheKey, { meshes, eyes: eyeParts });
   }
 
+  const { meshes, eyes } = patterns.get(cacheKey);
   const root = new T.Group();
-  for (const piece of patterns.get(cacheKey)) {
+  for (const piece of meshes) {
     const mesh = piece.clone();
     mesh.castShadow = mesh.receiveShadow = !!mesh.isMesh;
     root.add(mesh);
   }
+  const liveEyes = [];
+  for (const e of eyes) {
+    const mesh = new T.Mesh(sphere, e.kind === 'bead' ? eyeGlossMat : glintMat);
+    e.matrix.decompose(mesh.position, mesh.quaternion, mesh.scale);
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    root.add(mesh);
+    liveEyes.push({ mesh, kind: e.kind, sy: mesh.scale.y });
+  }
+  root.userData.eyes = liveEyes;
   root.userData.dispose = () => {};
   return root;
 }
