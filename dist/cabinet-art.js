@@ -489,6 +489,74 @@ export function arcadeRoom(t) {
   return out;
 }
 
+// Bright blind-box boutique backdrop for light mode: pastel wall tinted by the machine accent,
+// white arched display niches, warm light-wood floor and soft out-of-focus bokeh.
+function mixHex(a, b, f) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ch = (s) => Math.round(((pa >> s) & 255) * (1 - f) + ((pb >> s) & 255) * f);
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+}
+export function lightRoom(t) {
+  const c = canvas(1000, 660);
+  const x = c.getContext('2d');
+  const accent = t[4];
+  const wall = x.createLinearGradient(0, 0, 0, 470);
+  wall.addColorStop(0, mixHex(accent, '#fffaf6', 0.80));
+  wall.addColorStop(1, mixHex(accent, '#fff3ea', 0.90));
+  x.fillStyle = wall;
+  x.fillRect(0, 0, 1000, 470);
+  // Arched display niches
+  for (let i = 0; i < 6; i++) {
+    const a = 22 + i * 166;
+    x.fillStyle = mixHex(accent, '#ffffff', 0.93);
+    x.beginPath();
+    x.moveTo(a, 420);
+    x.lineTo(a, 140);
+    x.arc(a + 66, 140, 66, Math.PI, 0);
+    x.lineTo(a + 132, 420);
+    x.closePath();
+    x.fill();
+    x.strokeStyle = mixHex(accent, '#ffffff', 0.62);
+    x.lineWidth = 3;
+    x.stroke();
+    for (const sy of [240, 340]) {
+      x.fillStyle = '#ffffff';
+      x.fillRect(a + 8, sy, 116, 9);
+      x.fillStyle = mixHex(accent, '#ffffff', 0.55);
+      // Soft rounded toy silhouettes on shelves
+      for (let k = 0; k < 3; k++) {
+        x.globalAlpha = 0.35;
+        x.beginPath();
+        x.ellipse(a + 32 + k * 34, sy - 18, 14, 18, 0, 0, Math.PI * 2);
+        x.fill();
+        x.globalAlpha = 1;
+      }
+    }
+  }
+  // Light oak floor
+  const floor = x.createLinearGradient(0, 470, 0, 660);
+  floor.addColorStop(0, '#f1dcc6');
+  floor.addColorStop(1, '#e2c4a6');
+  x.fillStyle = floor;
+  x.fillRect(0, 470, 1000, 190);
+  x.fillStyle = '#ffffffaa';
+  x.fillRect(0, 466, 1000, 6);
+  // Bokeh
+  for (let i = 0; i < 14; i++) {
+    const bx = 30 + i * 73, by = 60 + ((i * 53) % 90);
+    const g = x.createRadialGradient(bx, by, 2, bx, by, 34);
+    g.addColorStop(0, i % 3 ? '#ffffffcc' : accent + '88');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g;
+    x.beginPath(); x.arc(bx, by, 34, 0, Math.PI * 2); x.fill();
+  }
+  const out = canvas(1000, 660);
+  const ctx = out.getContext('2d');
+  ctx.filter = 'blur(4px)';
+  ctx.drawImage(c, -6, -6, 1012, 672);
+  return out;
+}
+
 export function contactMap() {
   const c = canvas(128, 128);
   const x = c.getContext('2d');

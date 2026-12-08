@@ -2,7 +2,7 @@ import { layout } from './challenge.js';
 import * as T from './vendor/three.module.min.js';
 import * as C from './vendor/cannon-es.js';
 import { stuffedToy } from './plush.js';
-import { studio, tiles, plaque, mural, arcadeRoom, contactMap } from './cabinet-art.js';
+import { studio, tiles, plaque, mural, arcadeRoom, lightRoom, contactMap } from './cabinet-art.js';
 import { CanvasRenderer } from './software.js';
 import { themes, toys } from './catalog.js';
 import { gripScore, inChute, CHUTE as SLOT, TURN as STEPS, LIMITS, SHINY_RATE } from './rules.js';
@@ -149,8 +149,9 @@ function makeLowerTalonGeo() {
 }
 
 export class Machine {
-  constructor(el, { onPhase, onCatch, onSound, onTarget, onCallout, casual = true, config }) {
+  constructor(el, { onPhase, onCatch, onSound, onTarget, onCallout, casual = true, config, mode = 'light' }) {
     this.el = el;
+    this.mode = mode;
     this.casual = casual;
     this.cfg = casual ? { ...DEFAULT_CONFIG, ...config } : { ...TOURNAMENT_CONFIG };
     this.pityActive = false;
@@ -386,6 +387,26 @@ export class Machine {
     this.look = [{ ...HOME }, { theta: -0.62, phi: 0.36, zoom: 1.04 }, { theta: 0.07, phi: 0.88, zoom: 1.1 }][this.viewIdx];
   }
 
+  // Light mode = bright blind-box boutique; night mode = warm midnight arcade parlor.
+  applyBackdrop(t = themes[this.index ?? 0]) {
+    const light = this.mode !== 'night';
+    const fogCol = light ? new T.Color(t[4]).lerp(new T.Color(0xfff6ef), 0.85) : new T.Color(t[6]).lerp(new T.Color(0x584b55), 0.55);
+    this.scene.fog = new T.Fog(fogCol, 7, 18);
+    const room = light ? lightRoom(t) : arcadeRoom(t);
+    this.scene.userData.room = room;
+    if (!this.gl.software) {
+      this.roomTex?.dispose();
+      this.roomTex = new T.CanvasTexture(room);
+      this.roomTex.colorSpace = T.SRGBColorSpace;
+      this.scene.background = this.roomTex;
+      this.gl.toneMappingExposure = light ? 1.16 : 1.09;
+    }
+  }
+  setMode(mode) {
+    this.mode = mode;
+    if (this.scene && this.index !== undefined) this.applyBackdrop();
+  }
+
   setTheme(i, seed, relayState) {
     if (this.phase !== 'ready') return false;
     this.index = i;
@@ -400,14 +421,8 @@ export class Machine {
     this.cabinet = new T.Group();
     this.scene.add(this.cabinet);
     this.scene.background = new T.Color(t[6]).lerp(new T.Color(0x584b55), 0.55);
-    this.scene.fog = new T.Fog(this.scene.background, 7, 18);
-    const room = arcadeRoom(t);
-    this.scene.userData.room = room;
+    this.applyBackdrop(t);
     if (!this.gl.software) {
-      this.roomTex?.dispose();
-      this.roomTex = new T.CanvasTexture(room);
-      this.roomTex.colorSpace = T.SRGBColorSpace;
-      this.scene.background = this.roomTex;
       if (this.chuteLight) this.chuteLight.color.set(t[4]);
     }
 

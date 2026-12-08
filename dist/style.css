@@ -268,14 +268,15 @@ dialog::backdrop{background:rgba(5,4,3,.78);backdrop-filter:blur(6px);-webkit-ba
    Phone: one-screen game controller
    ========================================================================== */
 @media (max-width:760px){
- .bar{padding:calc(8px + var(--safe-t)) 12px 8px}
- .logoicon{width:34px;height:34px}
- .logoicon svg{width:20px;height:20px}
- .logotext b{font-size:16px}
- .logotext small{font-size:7.5px;letter-spacing:.26em}
- .bartools{gap:6px}
- .icon-btn{width:34px;height:34px;font-size:11px}
- .album-btn{height:34px;padding:0 12px;gap:5px;font-size:12px}
+ .bar{gap:6px;padding:calc(8px + var(--safe-t)) 10px 8px}
+ .logo{gap:7px;flex-shrink:0}
+ .logoicon{width:30px;height:30px}
+ .logoicon svg{width:17px;height:17px}
+ .logotext b{font-size:14.5px;letter-spacing:.02em}
+ .logotext small{display:none}
+ .bartools{gap:4px;flex-shrink:0}
+ .icon-btn{width:30px;height:30px;font-size:11px}
+ .album-btn{height:30px;padding:0 9px;gap:4px;font-size:11.5px}
  .album-label{display:none}
  main{padding:8px 10px 0}
  .intro{display:none}
@@ -425,3 +426,167 @@ dialog::backdrop{background:rgba(5,4,3,.78);backdrop-filter:blur(6px);-webkit-ba
 @keyframes flashOut{0%{opacity:.95}100%{opacity:0}}
 .grab.perfect{background:linear-gradient(180deg,#fffbe6 0%,#ffe08a 45%,#e0a93e 100%);box-shadow:0 6px 0 #6b4c17,0 0 0 6px rgba(255,224,138,.28),0 0 46px rgba(255,214,110,.75),inset 0 1px 0 #fff}
 @media (max-width:760px){#result .rays{width:420px;height:420px;margin:-210px 0 0 -210px}.c-cast img{width:60px;height:60px}.c-cast img:nth-child(2),.c-cast img:nth-child(4){width:72px;height:72px}.c-cast img:nth-child(3){width:88px;height:88px}}
+
+/* ==========================================================================
+   v0.9 · LIGHT "BLIND-BOX BOUTIQUE" THEME (default). Night mode = original Luxe Night above.
+   Cream canvas, candy-pink primary, per-machine pastel accent, rounded heavy type.
+   ========================================================================== */
+html[data-mode=light]{
+ --bg:#fff7f2;--bg2:#ffffff;--ink:#ffffff;
+ --text:#2b2230;--muted:#7a6e7c;--dim:#a8a0aa;
+ --gold:#ff7096;--gold-hi:#ffa3bb;--gold-deep:#e94f7c;--gold-ink:#ffffff;
+ --glass:rgba(255,255,255,.8);--glass-hi:#ffffff;
+ --line:rgba(43,34,48,.08);--line-hi:rgba(43,34,48,.15);
+ --mint:#3fc58a;
+ --shadow:0 24px 60px -30px rgba(120,60,90,.38);
+ --serif:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Apple SD Gothic Neo","Malgun Gothic",-apple-system,sans-serif;
+ color-scheme:light;
+}
+html[data-mode=light]:lang(ja){--serif:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif}
+html[data-mode=light]:lang(ko){--serif:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html[data-mode=light] body{background:var(--bg)}
+html[data-mode=light] button:hover{background:#fff1f4;border-color:var(--line-hi)}
+html[data-mode=light] .ambient{background:var(--bg)}
+html[data-mode=light] .ambient::after{opacity:.025}
+html[data-mode=light] .ambient i:nth-child(1){background:var(--accent);opacity:.35}
+html[data-mode=light] .ambient i:nth-child(2){background:#c9b6ff;opacity:.28}
+
+/* Header */
+html[data-mode=light] .bar{background:rgba(255,247,242,.86);border-bottom-color:var(--line)}
+html[data-mode=light] .logotext b{font-weight:800;letter-spacing:.04em}
+html[data-mode=light] .logotext small{color:var(--gold-deep)}
+html[data-mode=light] .logoicon{box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(255,112,150,.6)}
+html[data-mode=light] .icon-btn{color:var(--text);background:#fff;border-color:var(--line-hi)}
+html[data-mode=light] .album-btn{color:var(--text);background:#fff;border-color:var(--line-hi)}
+html[data-mode=light] .album-btn b{color:var(--gold-deep)}
+html[data-mode=light] .sound-pill .eq i{background:var(--gold)}
+
+/* Hero: smaller, the machine is the star */
+html[data-mode=light] .intro{margin-bottom:18px;padding-bottom:14px}
+html[data-mode=light] .intro h1{font-size:clamp(34px,4vw,54px);font-weight:900;letter-spacing:.02em}
+html[data-mode=light] .intro h1 span{color:var(--gold);font-style:normal}
+html[data-mode=light] .intro>p:last-child{font-style:normal;letter-spacing:.08em}
+html[data-mode=light] .eyebrow{color:var(--gold-deep)}
+
+/* 3D stage */
+html[data-mode=light] .scene-shell{background:#fff;border:1px solid var(--line-hi);box-shadow:0 30px 70px -34px rgba(120,60,90,.45),0 0 0 6px #fff}
+html[data-mode=light] .scene-shell::after{border-color:rgba(255,255,255,.7)}
+html[data-mode=light] .scene-vignette{background:linear-gradient(180deg,rgba(255,247,242,.32) 0%,transparent 14%,transparent 86%,rgba(255,247,242,.38) 100%)}
+html[data-mode=light] .scene-top{color:var(--text);text-shadow:none}
+html[data-mode=light] #themeCode{padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.85)}
+html[data-mode=light] .live,html[data-mode=light] .scene-hint,html[data-mode=light] .aim-target{color:var(--text);background:rgba(255,255,255,.88);border-color:var(--line)}
+html[data-mode=light] .view-controls button{color:var(--text);background:rgba(255,255,255,.9);border-color:var(--line-hi)}
+html[data-mode=light] .aim-target.locked{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,112,150,.18)}
+
+/* Machine chips → series poster cards */
+html[data-mode=light] .themes{gap:10px;padding:4px 2px 8px}
+html[data-mode=light] .themes button{flex:1 0 128px;flex-direction:column;align-items:stretch;gap:4px;padding:10px 10px 11px;border-radius:20px;text-align:center;background:linear-gradient(165deg,color-mix(in srgb,var(--swatch) 42%,#fff) 0%,#fff 72%);border:1px solid var(--line);box-shadow:0 10px 22px -16px rgba(120,60,90,.45);transition:transform .2s,box-shadow .2s,border-color .2s}
+html[data-mode=light] .themes button:hover{transform:translateY(-2px)}
+html[data-mode=light] .themes button::after{display:none}
+html[data-mode=light] .themes button[aria-pressed=true]{background:linear-gradient(165deg,color-mix(in srgb,var(--swatch) 60%,#fff) 0%,#fff 78%);border:2px solid var(--gold);box-shadow:0 14px 26px -14px rgba(255,112,150,.6);transform:translateY(-2px)}
+html[data-mode=light] .chip-art{width:62px;height:62px;margin:0 auto;filter:drop-shadow(0 6px 8px rgba(120,60,90,.22))}
+html[data-mode=light] .chip-text{justify-items:stretch}
+html[data-mode=light] .chip-text small{display:none}
+html[data-mode=light] .chip-text strong{font-size:13px;font-weight:800;color:var(--text)}
+html[data-mode=light] .chip-text em{font-size:10px;font-weight:700;color:var(--gold-deep)}
+html[data-mode=light] .chip-text em::before{content:"";display:block;height:4px;margin:5px 0 3px;border-radius:2px;background:linear-gradient(90deg,var(--gold) calc(var(--p,0)*100%),rgba(43,34,48,.08) 0)}
+
+/* Console */
+html[data-mode=light] .console{background:#fff;border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 24px 60px -32px rgba(120,60,90,.4)}
+html[data-mode=light] .console-top{color:var(--gold-deep)}
+html[data-mode=light] .console h2{font-weight:900}
+html[data-mode=light] #themeStory{font-style:normal}
+html[data-mode=light] .coins{background:#fff7f2;border-color:var(--line);color:var(--muted)}
+html[data-mode=light] .coins strong{color:var(--text)}
+html[data-mode=light] .coin-mark{box-shadow:0 0 0 3px #fff,0 6px 14px -4px rgba(255,112,150,.6)}
+html[data-mode=light] .luck{color:var(--muted)}
+html[data-mode=light] .luck .pips i{background:rgba(43,34,48,.08)}
+html[data-mode=light] .gift{color:var(--gold-deep);background:#fff;border:1.5px dashed var(--gold-hi);font-size:12.5px;padding:9px}
+html[data-mode=light] .gift::after{display:none}
+html[data-mode=light] .deck{background:#fff7f2;border-color:var(--line)}
+html[data-mode=light] .pad button,html[data-mode=light] .turn button{color:var(--text);background:#fff;border-color:var(--line-hi);box-shadow:0 3px 0 rgba(43,34,48,.12)}
+html[data-mode=light] .pad button.pressed,html[data-mode=light] .turn button.pressed{color:#fff;background:var(--gold);border-color:var(--gold);box-shadow:0 1px 0 rgba(43,34,48,.12)}
+html[data-mode=light] .grab{font-weight:900;color:#fff;box-shadow:0 6px 0 #c23a64,0 18px 34px -10px rgba(255,112,150,.6),inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-mode=light] .grab:hover{background:linear-gradient(180deg,#ffb8c9 0%,var(--gold) 48%,var(--gold-deep) 100%)}
+html[data-mode=light] .grab small{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45)}
+html[data-mode=light] .grab.perfect{color:#4a2a00;box-shadow:0 6px 0 #b9831f,0 0 0 6px rgba(255,214,110,.35),0 0 46px rgba(255,200,90,.8)}
+html[data-mode=light] .status{color:var(--muted)}
+html[data-mode=light] .relay-btn{color:var(--gold-deep);background:#fff;border:1.5px solid var(--gold-hi);box-shadow:none}
+html[data-mode=light] .relay-btn:hover:not(:disabled){background:#fff1f4;border-color:var(--gold)}
+html[data-mode=light] .relay-pop{color:#fff;border-color:#fff;background:linear-gradient(180deg,var(--gold-hi),var(--gold-deep))}
+html[data-mode=light] #mission,html[data-mode=light] #invalid{background:#fff7f2;border-color:var(--line-hi)}
+html[data-mode=light] #mission span,html[data-mode=light] #invalid{color:var(--muted)}
+html[data-mode=light] #mission small{color:var(--gold-deep)}
+html[data-mode=light] .mission-actions button{color:var(--gold-deep);background:#fff}
+html[data-mode=light] footer button,html[data-mode=light] .admin-link{color:var(--gold-deep);background:#fff}
+
+/* Dialogs, collection wall */
+html[data-mode=light] dialog{color:var(--text);background:radial-gradient(90% 40% at 50% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),#fff;border-color:var(--line);box-shadow:0 40px 100px rgba(80,40,60,.3)}
+html[data-mode=light] dialog::backdrop{background:rgba(60,40,52,.35)}
+html[data-mode=light] .close{color:var(--text);background:#fff7f2}
+html[data-mode=light] .modal h2{font-weight:900}
+html[data-mode=light] .tabs button{background:#fff;color:var(--text)}
+html[data-mode=light] .tabs button[aria-pressed=true]{color:#fff;background:var(--gold);border-color:var(--gold)}
+html[data-mode=light] .tabs span,html[data-mode=light] .sets-head,html[data-mode=light] .set-row small{color:var(--gold-deep)}
+html[data-mode=light] .tabs #cardExport,html[data-mode=light] #cardSave{color:var(--gold-deep)}
+html[data-mode=light] #cardPreview,html[data-mode=light] .set-row{background:#fff7f2;border-color:var(--line)}
+html[data-mode=light] .set-row.done{border-color:var(--gold);background:linear-gradient(90deg,#ffe3ea,#fff7f2)}
+html[data-mode=light] .card{background:linear-gradient(170deg,#fff 0%,color-mix(in srgb,var(--accent) 14%,#fff) 100%);border-color:var(--line);box-shadow:0 10px 20px -16px rgba(120,60,90,.45)}
+html[data-mode=light] .card.ip{background:linear-gradient(170deg,#fff 0%,#ffeef3 100%)}
+html[data-mode=light] .card img{filter:drop-shadow(0 8px 10px rgba(120,60,90,.22))}
+html[data-mode=light] .card .bio,html[data-mode=light] .empty{font-style:normal}
+
+/* Blind-box silhouettes for locked residents (both modes) */
+.card.lock img{filter:brightness(0) invert(1);opacity:.1}
+html[data-mode=light] .card.lock img{filter:brightness(0);opacity:.12}
+.card.lock::after{content:"?";position:absolute;left:0;right:0;top:34px;text-align:center;font-family:var(--serif);font-size:40px;font-weight:900;color:var(--gold);opacity:.75;pointer-events:none}
+.set-dots img.off{filter:brightness(0) invert(1);opacity:.14}
+html[data-mode=light] .set-dots img.off{filter:brightness(0);opacity:.14}
+
+/* Result card */
+html[data-mode=light] #result{color:var(--text);background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--rc,#ff7096) 22%,transparent),transparent 62%),#fff;box-shadow:0 30px 70px rgba(80,40,60,.35),0 0 0 6px rgba(255,255,255,.8)}
+html[data-mode=light] #result small{color:var(--gold-deep)}
+html[data-mode=light] #result .bio{font-style:normal}
+html[data-mode=light] #result .serial{color:var(--muted);border-color:var(--line-hi)}
+html[data-mode=light] .result-actions button{color:var(--gold-deep);border-color:var(--line-hi);background:#fff}
+html[data-mode=light] #result .share-catch{color:#fff}
+html[data-mode=light] .toast{color:var(--text);background:rgba(255,255,255,.96);border-color:var(--line);box-shadow:0 12px 26px rgba(80,40,60,.18)}
+html[data-mode=light] .toast.combo,html[data-mode=light] .toast.shiny,html[data-mode=light] .toast.gift{color:#fff}
+
+/* Workshop */
+html[data-mode=light] .ws-prompts button{color:var(--gold-deep);background:#fff7f2}
+html[data-mode=light] .ws-form input{color:var(--text);background:#fff7f2;border-color:var(--line-hi)}
+html[data-mode=light] .ugc-card{background:#fff7f2}
+
+/* Curtain */
+html[data-mode=light] .curtain{background:#fff7f2}
+html[data-mode=light] .curtain .drape{background:repeating-linear-gradient(90deg,#ffd9e2 0 20px,#ffc6d4 20px 32px,#ffe6ed 32px 50px);box-shadow:inset 0 -90px 140px rgba(255,255,255,.45)}
+html[data-mode=light] .curtain::before{background:radial-gradient(56% 44% at 50% 44%,rgba(255,255,255,.95),rgba(255,247,242,.6) 60%,transparent 80%)}
+html[data-mode=light] .c-eyebrow{color:var(--gold-deep)}
+html[data-mode=light] .c-title{font-weight:900;background:linear-gradient(100deg,#ff5f8f 0%,#ff9a6b 35%,#b98bff 70%,#ff5f8f 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text}
+html[data-mode=light] .c-sub{color:var(--muted)}
+html[data-mode=light] .c-enter{color:#fff;background:linear-gradient(180deg,var(--gold-hi),var(--gold-deep));border-color:transparent}
+html[data-mode=light] .c-cast img{filter:drop-shadow(0 10px 12px rgba(120,60,90,.25))}
+
+@media (max-width:760px){
+ html[data-mode=light] .themes button{flex:0 0 auto;width:124px;flex-direction:row;align-items:center;gap:8px;padding:6px 10px 6px 6px;text-align:left}
+ html[data-mode=light] .chip-art{width:38px;height:38px;margin:0}
+ html[data-mode=light] .chip-text em::before{margin:3px 0 2px}
+ html[data-mode=light] .grab{box-shadow:0 7px 0 #c23a64,0 20px 36px -10px rgba(255,112,150,.6),inset 0 2px 0 rgba(255,255,255,.6)}
+ html[data-mode=light] .grab::before{border-color:rgba(255,255,255,.4)}
+}
+
+/* ===== Unboxing: gift box shakes, lid pops, then the card flips in (both modes) ===== */
+.unbox{position:absolute;left:50%;top:50%;z-index:9;width:124px;height:124px;margin:-62px 0 0 -62px;pointer-events:none;animation:unboxOut .28s .72s ease-in forwards}
+.unbox i{position:absolute;display:block}
+.unbox .ub-body{left:12px;right:12px;bottom:4px;height:76px;border-radius:14px;background:linear-gradient(180deg,var(--rc,#ff7096),color-mix(in srgb,var(--rc,#ff7096) 72%,#3a1020));box-shadow:0 18px 30px rgba(0,0,0,.35);animation:boxShake .56s ease-in-out}
+.unbox .ub-lid{left:2px;right:2px;top:26px;height:30px;border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc,#ff7096) 70%,#fff),var(--rc,#ff7096));box-shadow:0 6px 12px rgba(0,0,0,.25);animation:boxShake .56s ease-in-out,lidPop .34s .56s cubic-bezier(.3,1.5,.5,1) forwards}
+.unbox .ub-body::before,.unbox .ub-lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:16px;margin-left:-8px;background:rgba(255,255,255,.85)}
+@keyframes boxShake{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}78%{transform:rotate(-3deg)}}
+@keyframes lidPop{to{transform:translate(38px,-96px) rotate(38deg);opacity:0}}
+@keyframes unboxOut{to{opacity:0;transform:scale(1.5)}}
+#result.reveal{animation:revealIn .75s .66s cubic-bezier(.16,1.25,.3,1) both}
+.catch-flash{animation:flashOut2 .9s .52s ease-out both}
+@keyframes flashOut2{0%{opacity:0}8%{opacity:.9}100%{opacity:0}}
+.spark{opacity:0;animation:confetti2 .95s .6s ease-out forwards}
+@keyframes confetti2{0%{opacity:1;transform:none}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--spin));opacity:0}}

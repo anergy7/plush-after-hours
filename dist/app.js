@@ -7,9 +7,13 @@ import {catchCard,groupPhoto,shareImage,toast} from './growth.js';
 import {loadConfig,sanitizeConfig} from './config.js';
 import {generatePlushFromPrompt,renderPlushPortrait,loadUgcList,saveUgcList} from './ugc.js';
 import {unlockAudio,tone,setSoundEnabled} from './audio.js';
+import {LANG_LABELS,HTML_LANG,detectLang,EXTRA,I18N,THEME_I18N,RARITY_I18N,PROMPT_CHIPS} from './i18n.js';
+import {initAnalytics,track} from './analytics.js';
 const $=id=>document.getElementById(id);
 const q=selector=>document.querySelectorAll(selector);
 const data=load();
+try{if(!localStorage.getItem('plush-after-hours:v1'))data.lang=detectLang();}catch{}
+let mode=document.documentElement.dataset.mode==='night'?'night':'light';
 let config,relayConfig,invalid=false;
 const params=new URLSearchParams(location.search);
 if(params.has('relay')){
@@ -41,12 +45,16 @@ const questCopy={
  coach1:['① 点一只喜欢的娃娃瞄准','① Tap a plush you like'],coach2:['② 按「放下抓爪」','② Press “Drop claw”']
 };
 const fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]??'');
-const event=(type,detail={})=>window.dispatchEvent(new CustomEvent('plush:'+type,{detail}));
+const event=(type,detail={})=>{window.dispatchEvent(new CustomEvent('plush:'+type,{detail}));track(type,detail);};
 let cardURL,relayPopTimer,calloutTimer;
 let machine, current=relayConfig?.machine??config?.machine??data.machine, active='started', collectionMode='owned', resultTimer, phaseToast, aimedToy=null, aimedStrong=false, aimedShiny=false, combo=0;
 let opConfig=loadConfig(), ugcList=loadUgcList(), draftUgc=null;
 const host=location.protocol.startsWith('http')&&!/^(127\.|localhost)/.test(location.hostname)?location.host:'';
-const t=k=>(questCopy[k]??copy[k])?.[data.lang]??k;
+const t=k=>{const L=data.lang;if(EXTRA[k])return EXTRA[k][L]??EXTRA[k][1];if(L>=2&&I18N[L][k])return I18N[L][k];return (questCopy[k]??copy[k])?.[L>=2?1:L]??k;};
+const tName=i=>data.lang>=2?THEME_I18N[data.lang][i][0]:themes[i][data.lang?2:1];
+const tStory=i=>data.lang>=2?THEME_I18N[data.lang][i][1]:themes[i][data.lang?8:3];
+const rName=l=>{const r=rarity[l]||rarity[0];return data.lang>=2?RARITY_I18N[data.lang][l]:r[data.lang];};
+const bioOf=id=>bios[id]?.[data.lang>=2?1:data.lang];
 const name=o=>data.lang?o.en:o.zh;
 const count=()=>Object.keys(data.owned).length;
 const save=()=>{if(!config)persist(data)};
@@ -86,13 +94,16 @@ function updateMoney(){
  if(!$('coach').hidden){$('coach').firstElementChild.textContent=t(aimedToy?'coach2':'coach1');$('grab').classList.toggle('pulse',!!aimedToy)}else $('grab').classList.remove('pulse');
 }
 function locale(){
- document.documentElement.lang=data.lang?'en':'zh-CN';
+ document.documentElement.lang=HTML_LANG[data.lang];
  document.querySelectorAll('[data-i]').forEach(e=>{
   const txt=t(e.dataset.i);
   if(e.tagName==='H1'){e.replaceChildren(document.createTextNode(txt),Object.assign(document.createElement('span'),{textContent:'.'}));}
   else e.textContent=txt;
  });
- $('lang').textContent=data.lang?'中文':'EN';
+ $('lang').textContent=LANG_LABELS[data.lang];
+ if($('ugcInput'))$('ugcInput').placeholder=t('ugcPh');
+ {const chips=PROMPT_CHIPS[data.lang===0?'zh':'other'];q('[data-prompt]').forEach((b,i)=>{if(chips[i]){b.textContent=chips[i][0];b.dataset.prompt=chips[i][1];}});}
+ showMode();showSound();
  const labels=data.lang?{sound:'Toggle sound',view:'Cycle camera',homeView:'Reset camera',rotateLeft:'Rotate counterclockwise',rotateRight:'Rotate clockwise'}:{sound:'切换声音',view:'切换视角',homeView:'重置视角',rotateLeft:'逆时针旋转',rotateRight:'顺时针旋转'};
  for(const [id,l] of Object.entries(labels)){$(id).setAttribute('aria-label',l);$(id).title=l;}
  q('[data-move]').forEach(e=>e.setAttribute('aria-label',(data.lang?{up:'Move inward',down:'Move outward',left:'Move left',right:'Move right'}:{up:'向里',down:'向外',left:'向左',right:'向右'})[e.dataset.move]));
@@ -105,8 +116,8 @@ function updateAimBadge(){
  $('aimImg').src=aimedToy.image;
  $('aimName').textContent=name(aimedToy);
  const rInfo=rarity[aimedToy.level];
- const lockText=aimedStrong?(data.lang?' · Aligned':' · 已对准'):'';
- $('aimMeta').textContent=(aimedShiny?t('shinySeen')+' · ':'')+rInfo[data.lang]+lockText;
+ const lockText=aimedStrong?' · '+['已对准','Aligned','ロックオン','조준 완료'][data.lang]:'';
+ $('aimMeta').textContent=(aimedShiny?t('shinySeen')+' · ':'')+rName(aimedToy.level)+lockText;
  box.classList.toggle('shiny',aimedShiny);
  box.style.setProperty('--target-rarity',rInfo[2]);
  box.classList.toggle('locked',aimedStrong);
@@ -115,7 +126,7 @@ function updateAimBadge(){
 function showTheme(){
  const theme=themes[current];
  document.documentElement.style.setProperty('--accent',theme[4]);
- $('themeName').textContent=theme[data.lang?2:1];$('themeStory').textContent=theme[data.lang?8:3];
+ $('themeName').textContent=tName(current);$('themeStory').textContent=tStory(current);
  $('themeNumber').textContent=(current+1+'').padStart(2,'0')+' / '+(themes.length+'').padStart(2,'0');
  $('themeCode').textContent='MACHINE '+(current+1+'').padStart(2,'0')+' / '+theme[0];
  $('themes').replaceChildren(...themes.map((a,i)=>{
@@ -123,8 +134,9 @@ function showTheme(){
   const label=document.createElement('small');label.textContent='0'+(i+1)+' / '+a[0];
   const pic=new Image();pic.src=toys[members(i)[0]].image;pic.alt='';pic.className='chip-art';pic.decoding='async';
   const text=document.createElement('span');text.className='chip-text';
-  const nm=document.createElement('strong');nm.textContent=a[data.lang?2:1];
-  const prog=document.createElement('em');prog.textContent=setProgress(data.owned,i)+'/'+SET_SIZE;
+  const nm=document.createElement('strong');nm.textContent=tName(i);
+  const got=setProgress(data.owned,i);b.style.setProperty('--p',got/SET_SIZE);
+  const prog=document.createElement('em');prog.textContent=got+'/'+SET_SIZE;
   text.append(label,nm,prog);
   b.append(pic,text);
   b.addEventListener('click',()=>{if(run||relayRun||i===current||!machine||!machine.setTheme(i))return;current=i;$('result').hidden=true;if($('relayPop'))$('relayPop').hidden=true;data.machine=i;save();showTheme();notify(data.coins?'ready':'none');tone('tick')});
@@ -134,16 +146,16 @@ function showTheme(){
 }
 function showSound(){
  const btn=$('sound');btn.classList.toggle('muted',!data.sound);btn.setAttribute('aria-pressed',String(data.sound));
- if($('soundLabel'))$('soundLabel').textContent=data.sound?(data.lang?'BGM':'音乐'):(data.lang?'Muted':'静音');
+ if($('soundLabel'))$('soundLabel').textContent=t(data.sound?'soundOn':'soundOff');
  setSoundEnabled(data.sound);
 }
 function showCallout(kind){
  const el=$('callout');if(!el)return;
  const map={
-  perfect:[data.lang?'✦ PERFECT TIMING! +GRIP':'✦ PERFECT! 黄金时机下爪','gold'],
-  power:[data.lang?'⚡ FULL VOLTAGE CLAW!':'⚡ FULL POWER! 满电压强力爪','gold'],
-  close:[data.lang?'😱 SO CLOSE!':'😱 差一毫米！好悬','rose'],
-  win:[data.lang?'🎉 CATCH!':'🎉 一爪入魂！','mint']
+  perfect:[t('calloutPerfect'),'gold'],
+  power:[t('calloutPower'),'gold'],
+  close:[t('calloutClose'),'rose'],
+  win:[t('calloutWin'),'mint']
  };
  const [txt,cls]=map[kind]||[];if(!txt)return;
  el.textContent=txt;el.className='callout '+cls;el.hidden=false;
@@ -154,7 +166,7 @@ function drawSets(){
  const head=document.createElement('div');head.className='sets-head';head.textContent=t('sets')+' · '+data.sets.length+' / '+themes.length;box.append(head);
  themes.forEach((th,m)=>{
   const row=document.createElement('div'),n=setProgress(data.owned,m);row.className='set-row'+(n===SET_SIZE?' done':'');row.style.setProperty('--swatch',th[4]);
-  const label=document.createElement('span');label.textContent=th[data.lang?2:1];
+  const label=document.createElement('span');label.textContent=tName(m);
   const dots=document.createElement('div');dots.className='set-dots';
   for(const i of members(m)){const im=new Image();im.src=toys[i].image;im.alt='';im.loading='lazy';if(!data.owned[i])im.className='off';if(data.shiny[i])im.classList.add('shiny');dots.append(im)}
   const tail=document.createElement('small');tail.textContent=n+'/'+SET_SIZE;
@@ -178,11 +190,11 @@ function drawCollection(){
   const card=document.createElement('div'),img=new Image(), title=document.createElement('strong'), details=document.createElement('small');
   card.className='card'+(ownedCnt?'':' lock');img.src=d.image;img.alt='';img.loading='lazy';
   title.textContent=name(d);details.style.setProperty('--rarity',rarity[d.level][2]);
-  details.textContent=rarity[d.level][data.lang]+(ownedCnt?' · ×'+ownedCnt:'')+(data.shiny[d.id]?' · ✦'+data.shiny[d.id]:'');
+  details.textContent=rName(d.level)+(ownedCnt?' · ×'+ownedCnt:'')+(data.shiny[d.id]?' · ✦'+data.shiny[d.id]:'');
   if(data.shiny[d.id])card.classList.add('shiny');
   if(d.ip||isUgc){card.classList.add('ip');const tag=document.createElement('i');tag.className='ip-tag';tag.textContent=isUgc?'UGC':d.series==='kingdoms'?'三国':d.series==='marsh'?'水浒':d.series==='express'?'铁道':'IP';card.append(tag)}
   card.append(img,title,details);
-  const bioTxt=isUgc?d.bio:bios[d.id]?.[data.lang];
+  const bioTxt=isUgc?d.bio:bioOf(d.id);
   if((d.ip||isUgc)&&ownedCnt&&bioTxt){const bio=document.createElement('p');bio.className='bio';bio.textContent=bioTxt;card.append(bio)}
   grid.append(card);
  }
@@ -237,7 +249,7 @@ function result(d,info={}){
  clearTimeout(phaseToast);
  const toasts=$('toasts');
  if(!d){
-  combo=0;data.misses=Math.min(99,data.misses+1);save();updateMoney();tone('miss');notify('miss');
+  combo=0;data.misses=Math.min(99,data.misses+1);save();updateMoney();tone('miss');notify('miss');event('miss',{machine:current});
   if(data.misses<=LUCK_MAX)toast(toasts,t(data.misses>=LUCK_MAX?'luckFull':'luckUp'),'luck');
   showRelayPop();
   phaseToast=setTimeout(()=>{if(machine.phase==='ready')notify(data.coins?'ready':'none')},2900);return;
@@ -253,16 +265,16 @@ function result(d,info={}){
   if(info.shiny)data.shiny[d.id]=Math.min(999999,(data.shiny[d.id]||0)+1);
   setM=machineOf(d.id);setNow=completeSet(data,setM);
  }
- data.misses=0;combo++;data.best=Math.max(data.best,combo);
+ data.misses=0;combo++;data.best=Math.max(data.best,combo);event('catch_plush',{id:d.ugc?'ugc':d.id,level:d.level,new:isNew,shiny:!!info.shiny,machine:current});
  persist(data);updateMoney();tone('win');showCallout('win');showTheme();
  if(combo>1)toast(toasts,fill(t('combo'),{n:combo}),'combo');
  if(info.shiny)toast(toasts,t('shinyGot'),'shiny');
- if(setNow)setTimeout(()=>{toast(toasts,fill(t('setDone'),{m:themes[setM][data.lang?2:1],n:SET_REWARD}),'set');tone('win')},900);
+ if(setNow)setTimeout(()=>{toast(toasts,fill(t('setDone'),{m:tName(setM),n:SET_REWARD}),'set');tone('win')},900);
  notify('win');phaseToast=setTimeout(()=>{if(machine.phase==='ready')notify(data.coins?'ready':'none')},3100);
  try{navigator.vibrate?.(info.shiny?[30,40,30,40,80]:[30,35,45])}catch{}
  const r=$('result'),im=new Image(),h=document.createElement('b'),line=document.createElement('small');
  r.classList.toggle('shiny',!!info.shiny);r.classList.toggle('fresh',isNew);
- im.src=d.image;im.alt='';h.textContent=(info.shiny?'✦ ':'')+name(d);line.textContent=t(isNew?'new':'duplicate')+' · +'+reward+' '+(data.lang?'coins':'金币');
+ im.src=d.image;im.alt='';h.textContent=(info.shiny?'✦ ':'')+name(d);line.textContent=t(isNew?'new':'duplicate')+' · +'+reward+' '+t('balance');
  const challenge=document.createElement('button');challenge.textContent=t('caughtQuest');challenge.onclick=()=>createQuest(d.id);
  const share=document.createElement('button');share.className='share-catch';share.textContent=t('shareCatch');
  share.onclick=async()=>{clearTimeout(resultTimer);share.disabled=true;event('share_intent');
@@ -272,17 +284,19 @@ function result(d,info={}){
  if(!d.ugc)actions.append(challenge);
  actions.append(share);
  const stamp=document.createElement('i');stamp.className='stamp';stamp.textContent=info.shiny?'SHINY':d.ugc?'UGC':isNew?'NEW':'';
- const bio=document.createElement('p');bio.className='bio';bio.textContent=d.ugc?(d.bio||''):(bios[d.id]?.[data.lang]??'');
+ const bio=document.createElement('p');bio.className='bio';bio.textContent=d.ugc?(d.bio||''):(bioOf(d.id)??'');
  r.style.setProperty('--rc',info.shiny?'#ffe08a':(rarity[d.level]||rarity[0])[2]);r.classList.toggle('epic',d.level>=2||!!info.shiny);
  const rays=document.createElement('div');rays.className='rays';rays.setAttribute('aria-hidden','true');
- const tier=document.createElement('div');tier.className='tier';{const [rz,re]=rarity[d.level]||rarity[0];tier.textContent='★'.repeat(d.level+1)+'  '+(data.lang?re.toUpperCase():rz+' · '+re.toUpperCase());}
+ const tier=document.createElement('div');tier.className='tier';{const [rz,re]=rarity[d.level]||rarity[0];tier.textContent='★'.repeat(d.level+1)+'  '+(data.lang===1?re.toUpperCase():rName(d.level)+' · '+re.toUpperCase());}
  const serial=document.createElement('div');serial.className='serial';serial.textContent=d.ugc?'UGC · ONE OF ONE':'No.'+String(d.id+1).padStart(3,'0')+' · '+(data.lang?'SHELF ':'收藏 ')+count()+' / '+TOTAL;
  r.replaceChildren(rays,stamp,im,tier,h,line,serial,bio,actions);r.hidden=false;clearTimeout(resultTimer);resultTimer=setTimeout(()=>{r.hidden=true},d.level>=2||info.shiny?9000:7000);
  r.classList.remove('reveal');void r.offsetWidth;r.classList.add('reveal');
- {const flash=document.createElement('div');flash.className='catch-flash';flash.style.setProperty('--rc',info.shiny?'#ffe08a':(rarity[d.level]||rarity[0])[2]);r.parentElement.append(flash);setTimeout(()=>flash.remove(),900);}
- let i=0;const colors=info.shiny?['#ffd36b','#fff3c4','#ffe08a','#ffffff']:['#f3e0b6','#d9b77a','#fff8e8','#b48a4f'],nSpark=info.shiny||isNew?34:20;for(;i<nSpark;i++){
+ {const rc=info.shiny?'#ffe08a':(rarity[d.level]||rarity[0])[2];
+  const ub=document.createElement('div');ub.className='unbox';ub.style.setProperty('--rc',rc);ub.innerHTML='<i class="ub-body"></i><i class="ub-lid"></i>';r.parentElement.append(ub);setTimeout(()=>ub.remove(),1100);
+  const flash=document.createElement('div');flash.className='catch-flash';flash.style.setProperty('--rc',rc);r.parentElement.append(flash);setTimeout(()=>flash.remove(),1500);}
+ let i=0;const colors=info.shiny?['#ffd36b','#fff3c4','#ffe08a','#ffffff']:['#ff8fab','#ffd166','#a9e8c8','#c9b6ff'],nSpark=info.shiny||isNew?34:20;for(;i<nSpark;i++){
   const a=i/nSpark*Math.PI*2,span=document.createElement('span');span.className='spark';
-  span.style.cssText='--dx:'+Math.round(Math.cos(a)*(64+Math.random()*98))+'px;--dy:'+Math.round(Math.sin(a)*94-22)+'px;--spin:'+Math.round(Math.random()*540-270)+'deg;--c:'+colors[i%4];r.parentElement.append(span);setTimeout(()=>span.remove(),950);
+  span.style.cssText='--dx:'+Math.round(Math.cos(a)*(64+Math.random()*98))+'px;--dy:'+Math.round(Math.sin(a)*94-22)+'px;--spin:'+Math.round(Math.random()*540-270)+'deg;--c:'+colors[i%4];r.parentElement.append(span);setTimeout(()=>span.remove(),1650);
  }
  if($('collection').open)drawCollection();
 }
@@ -300,10 +314,10 @@ function drop(){if(!machine||!machine.running||machine.phase!=='ready')return;
  if(data.coins<1)return;unlockAudio();clearTimeout(phaseToast);$('result').hidden=true;data.coins--;data.plays++;if(data.coach)data.coach=false;
  machine.luck=luckBonus(data.misses,opConfig.luckStep);
  machine.pityActive=opConfig.pityCycle>0&&data.misses>=opConfig.pityCycle-1;
- save();tone('coin');if(!machine.start()){data.coins++;data.plays--;save();}updateMoney();updateAimBadge();}
+ save();tone('coin');event('drop',{machine:current});if(!machine.start()){data.coins++;data.plays--;save();}updateMoney();updateAimBadge();}
 locale();showSound();
 try{
- machine=new Machine($('machine'),{casual:!run,config:opConfig,onPhase:setPhase,onCatch:result,onSound:tone,onCallout:showCallout,onTarget:(d,strong,shiny)=>{aimedToy=d;aimedStrong=strong;aimedShiny=!!shiny;updateAimBadge();if(data.coach)updateMoney();}});
+ machine=new Machine($('machine'),{mode,casual:!run,config:opConfig,onPhase:setPhase,onCatch:result,onSound:tone,onCallout:showCallout,onTarget:(d,strong,shiny)=>{aimedToy=d;aimedStrong=strong;aimedShiny=!!shiny;updateAimBadge();if(data.coach)updateMoney();}});
  machine.setTheme(current,config?.seed,relayConfig);if(run)event('challenge_open');if(relayRun)event('relay_open');$('machine').addEventListener('lost3d',()=>{$('error').hidden=false;$('grab').disabled=true});
  notify(run?'aimGoal':relayRun?'relayGoal':data.coins?'ready':'none');updateMoney();updateAimBadge();
  {const curtain=$('curtain');
@@ -311,13 +325,16 @@ try{
   else{curtain?.remove();machine?.playIntro();}}
  (function perfectLoop(){const g=$('grab');if(g&&machine)g.classList.toggle('perfect',!!machine.perfectReady&&machine.phase==='ready'&&!g.disabled);requestAnimationFrame(perfectLoop);})();
  // Optional server-deployed arcade-config.json override (if present and no local admin override)
- fetch('./arcade-config.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&!localStorage.getItem('plush-after-hours:admin:v1')){opConfig=sanitizeConfig(j);if(machine&&!run)machine.cfg={...opConfig}}}).catch(()=>{});
+ fetch('./arcade-config.json').then(r=>r.ok?r.json():null).then(j=>{if(j?.analytics){initAnalytics(j.analytics);track('session_start',{lang:HTML_LANG[data.lang],mode,machine:current,entry:run?'challenge':relayRun?'relay':'direct'});}if(j&&!localStorage.getItem('plush-after-hours:admin:v1')){opConfig=sanitizeConfig(j);if(machine&&!run)machine.cfg={...opConfig}}}).catch(()=>{});
 }catch(e){console.error(e);$('error').hidden=false;notify('webgl');}
 $('grab').addEventListener('click',drop);
 $('gift').addEventListener('click',()=>{if(run)return;unlockAudio();const g=claimGift(data,undefined,opConfig.dailyGiftBase);if(!g)return;save();tone('coin');setTimeout(()=>tone('win'),180);
  toast($('toasts'),fill(t('giftGot'),{n:g.coins,s:g.streak}),'gift');updateMoney();if(machine?.phase==='ready')notify('ready')});
 $('sound').addEventListener('click',()=>{data.sound=!data.sound;save();showSound();unlockAudio();tone('tick')});
-$('lang').addEventListener('click',()=>{data.lang=1-data.lang;save();locale();});
+$('lang').addEventListener('click',()=>{data.lang=(data.lang+1)%4;save();locale();event('lang_change',{lang:HTML_LANG[data.lang]});});
+function showMode(){const b=$('mode');if(!b)return;b.textContent=mode==='night'?'☀':'☾';const l=t(mode==='night'?'modeLight':'modeNight');b.title=l;b.setAttribute('aria-label',l);}
+$('mode')?.addEventListener('click',()=>{mode=mode==='night'?'light':'night';document.documentElement.dataset.mode=mode;try{localStorage.setItem('claw-mode',mode)}catch{}
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',mode==='night'?'#0a0908':'#fff7f2');machine?.setMode(mode);showMode();tone('tick');event('mode_change',{mode});});
 $('refill').addEventListener('click',()=>{if(run||data.coins!==0)return;unlockAudio();data.coins=opConfig.refillCoins||10;save();tone('coin');updateMoney();if(machine.phase==='ready')notify('ready')});
 $('view').addEventListener('click',()=>machine?.cycleView());
 $('homeView').addEventListener('click',()=>machine?.resetView());
@@ -350,7 +367,7 @@ $('workshop')?.addEventListener('click',e=>{if(e.target===$('workshop'))$('works
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{$('ugcInput').value=b.dataset.prompt;$('ugcGen').click();}));
 $('ugcGen')?.addEventListener('click',async()=>{
  const prompt=$('ugcInput').value.trim();if(!prompt)return;
- const btn=$('ugcGen');btn.disabled=true;btn.textContent=data.lang?'Generating…':'生成中…';
+ const btn=$('ugcGen');btn.disabled=true;btn.textContent=['生成中…','Generating…','生成中…','생성 중…'][data.lang];
  try{
   const dna=await generatePlushFromPrompt(prompt,opConfig);
   dna.image=renderPlushPortrait(dna);
@@ -361,7 +378,7 @@ $('ugcGen')?.addEventListener('click',async()=>{
   $('ugcBio').textContent=dna.bio;
   $('ugcCard').hidden=false;
   unlockAudio();tone('grabbed');
- }finally{btn.disabled=false;btn.textContent=data.lang?'✦ Generate 3D Plush':'✦ 生成 3D 娃娃';}
+ }finally{btn.disabled=false;btn.textContent=t('ugcGen');}
 });
 $('ugcSpawn')?.addEventListener('click',()=>{
  if(!draftUgc||!machine)return;

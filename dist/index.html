@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0908"><meta name="description" content="一起抓娃娃：八台主题街机、64只原创与名著/火车毛绒，差一点进洞就摇好友免费补一爪！"><title>一起抓娃娃 · Claw Together</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff7f2"><meta name="description" content="一起抓娃娃：八台主题街机、64只原创与名著/火车毛绒，差一点进洞就摇好友免费补一爪！"><title>一起抓娃娃 · Claw Together</title>
 <meta property="og:type" content="website"><meta property="og:url" content="https://anergy7.github.io/plush-after-hours/"><meta property="og:title" content="一起抓娃娃 · 我推到洞口了，差你最后一爪！"><meta property="og:description" content="八台 3D 街机 · 64 只原创与三国/水浒/火车毛绒 · 实时残局摇人免费补一爪，抓进双双得娃！"><meta property="og:image" content="https://anergy7.github.io/plush-after-hours/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://anergy7.github.io/plush-after-hours/og-image.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="一起抓娃娃">
-<link rel="stylesheet" href="./style.css"></head>
+<link rel="stylesheet" href="./style.css"><script>try{var m=localStorage.getItem('claw-mode');document.documentElement.dataset.mode=m==='night'?'night':'light';if(m==='night')document.querySelector('meta[name=theme-color]').setAttribute('content','#0a0908')}catch(e){document.documentElement.dataset.mode='light'}</script></head>
 <body>
-<div id="curtain" class="curtain" role="button" tabindex="0" aria-label="进入游戏" onclick="this.classList.add('open');setTimeout(()=>this.remove(),1200)"><i class="drape l"></i><i class="drape r"></i><div class="curtain-inner"><div class="c-cast"><img src="./art/0.webp" alt=""><img src="./art/41.webp" alt=""><img src="./art/38.webp" alt=""><img src="./art/58.webp" alt=""><img src="./art/12.webp" alt=""></div><p class="c-eyebrow">CLAW TOGETHER · LUXE ARCADE</p><h2 class="c-title">一起抓娃娃</h2><i class="c-line"></i><p class="c-sub">8 台主题机 · 64 位毛绒住客</p><span class="c-enter">轻触开启营业 · TAP TO ENTER</span></div></div>
+<div id="curtain" class="curtain" role="button" tabindex="0" aria-label="进入游戏" onclick="this.classList.add('open');setTimeout(()=>this.remove(),1200)"><i class="drape l"></i><i class="drape r"></i><div class="curtain-inner"><div class="c-cast"><img src="./art/0.webp" alt=""><img src="./art/41.webp" alt=""><img src="./art/38.webp" alt=""><img src="./art/58.webp" alt=""><img src="./art/12.webp" alt=""></div><p class="c-eyebrow">CLAW TOGETHER · LUXE ARCADE</p><h2 class="c-title" data-i="title">一起抓娃娃</h2><i class="c-line"></i><p class="c-sub" data-i="castSub">8 台主题机 · 64 位毛绒住客</p><span class="c-enter" data-i="enter">轻触开启营业 · TAP TO ENTER</span></div></div>
 <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="bar">
  <a class="logo" href="./" aria-label="Claw Together"><span class="logoicon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="12" r="4.2" fill="currentColor"/><path d="M12.4 14.2 7.6 20.5l2.6 4.8M19.6 14.2l4.8 6.3-2.6 4.8M16 16.2v6.6l-1.8 3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logotext"><b data-i="title">一起抓娃娃</b><small>CLAW TOGETHER</small></span></a>
- <div class="bartools"><button id="workshopBtn" class="album-btn"><span class="cab-icon" aria-hidden="true">✦</span><span data-i="workshop" class="album-label">造娃工坊</span></button><button id="sound" class="album-btn sound-pill" aria-label="音乐与音效" title="音乐与音效"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="album-label" id="soundLabel">音乐</span></button><button id="lang" class="icon-btn" aria-label="Switch language">EN</button><button id="album" class="album-btn"><span class="cab-icon" aria-hidden="true">❖</span><span data-i="collection" class="album-label">收藏柜</span><b id="count">0/64</b></button></div>
+ <div class="bartools"><button id="workshopBtn" class="album-btn"><span class="cab-icon" aria-hidden="true">✦</span><span data-i="workshop" class="album-label">造娃工坊</span></button><button id="sound" class="album-btn sound-pill" aria-label="音乐与音效" title="音乐与音效"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="album-label" id="soundLabel">音乐</span></button><button id="lang" class="icon-btn" aria-label="Switch language">EN</button><button id="mode" class="icon-btn" aria-label="夜间">☾</button><button id="album" class="album-btn"><span class="cab-icon" aria-hidden="true">❖</span><span data-i="collection" class="album-label">收藏柜</span><b id="count">0/64</b></button></div>
 </header>
 <main>
 <section class="intro"><p class="eyebrow"><i></i><span data-i="open">好友接力营业</span><span class="slash">/</span><span>CO-OP RELAY</span></p><h1 data-i="title">一起抓娃娃<span>.</span></h1><p data-i="tag">我推到洞口了，差你最后一爪！</p></section>
@@ -55,17 +55,17 @@
 </main>
 <dialog id="collection"><div class="modal"><div class="sheet-handle" aria-hidden="true"></div><div class="modal-top"><div><div class="eyebrow">THE PLUSH ARCHIVE</div><h2 data-i="collection">收藏柜</h2></div><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div><div class="tabs"><button id="owned" data-i="owned">我的收藏</button><button id="dex" data-i="dex">完整图鉴</button><span id="progress">0 / 64</span><button id="cardExport" data-i="card">下载收藏卡</button></div><div id="cardPreview" hidden><img id="cardArt" alt=""><a id="cardSave" download="claw-together-collection.png" data-i="saveCard">保存 PNG</a></div><div id="sets" class="sets"></div><div id="grid"></div></div></dialog>
 <dialog id="workshop"><div class="modal"><div class="sheet-handle" aria-hidden="true"></div><div class="modal-top"><div><div class="eyebrow">AI PLUSH ATELIER</div><h2 data-i="workshop">造娃工坊</h2></div><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>
- <p class="ws-desc" id="wsDesc">输入一句话设定，AI 将为你生成专属 3D 毛绒角色并投进当前娃娃机亲自抓取（可在管理后台配置大模型 API）。</p>
+ <p class="ws-desc" id="wsDesc" data-i="wsDesc">输入一句话设定，AI 将为你生成专属 3D 毛绒角色并投进当前娃娃机亲自抓取（可在管理后台配置大模型 API）。</p>
  <div class="ws-prompts">
   <button type="button" data-prompt="穿紫色披风拿奶茶的傲娇橘猫">披风奶茶傲娇橘猫</button>
   <button type="button" data-prompt="戴皇冠持宝剑的小白龙少年">皇冠宝剑小白龙</button>
   <button type="button" data-prompt="穿天蓝POLO衫打游戏的开心柴犬">POLO衫电竞柴犬</button>
   <button type="button" data-prompt="头戴小花披斗篷的粉兔女侠">簪花斗篷粉兔侠</button>
  </div>
- <div class="ws-form"><input id="ugcInput" type="text" maxlength="60" placeholder="描述物种、主色、穿搭、手持物与性格…"><button type="button" id="ugcGen" class="ugc-primary">✦ 生成 3D 娃娃</button></div>
+ <div class="ws-form"><input id="ugcInput" type="text" maxlength="60" placeholder="描述物种、主色、穿搭、手持物与性格…"><button type="button" id="ugcGen" class="ugc-primary" data-i="ugcGen">✦ 生成 3D 娃娃</button></div>
  <div id="ugcCard" class="ugc-card" hidden>
   <img id="ugcImg" alt="">
-  <div><small id="ugcTag">AI CO-CREATION</small><strong id="ugcName"></strong><p id="ugcBio"></p><button type="button" id="ugcSpawn" class="ugc-primary">投入当前娃娃机开抓！</button></div>
+  <div><small id="ugcTag">AI CO-CREATION</small><strong id="ugcName"></strong><p id="ugcBio"></p><button type="button" id="ugcSpawn" class="ugc-primary" data-i="ugcSpawn">投入当前娃娃机开抓！</button></div>
  </div>
 </div></dialog>
 <script type="module" src="./app.js"></script>
