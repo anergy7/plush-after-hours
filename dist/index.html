@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f5f7"><meta name="description" content="一起抓娃娃：八台主题街机、64只原创与名著/火车毛绒，随时同盘挑战！"><title>一起抓娃娃 · Claw Together</title>
 <meta property="og:type" content="website"><meta property="og:url" content="https://anergy7.github.io/plush-after-hours/"><meta property="og:title" content="一起抓娃娃 · 我推到洞口了，差你最后一爪！"><meta property="og:description" content="八台 3D 街机 · 64 只原创与三国/水浒/火车毛绒 · 实时残局摇人免费补一爪，抓进双双得娃！"><meta property="og:image" content="https://anergy7.github.io/plush-after-hours/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://anergy7.github.io/plush-after-hours/og-image.png">
 <link rel="icon" href="./icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="一起抓娃娃">
-<link rel="stylesheet" href="./style.css?v=17"><script>try{var m=localStorage.getItem('claw-mode');m=(m==='night'||m==='light'||m==='gallery')?m:'gallery';document.documentElement.dataset.mode=m;document.querySelector('meta[name=theme-color]').setAttribute('content',m==='night'?'#0a0908':m==='light'?'#fff7f2':'#f4f5f7')}catch(e){document.documentElement.dataset.mode='gallery'}</script></head>
+<link rel="stylesheet" href="./style.css?v=18"><script>try{var m=localStorage.getItem('claw-mode');m=(m==='night'||m==='light'||m==='gallery')?m:'gallery';document.documentElement.dataset.mode=m;document.querySelector('meta[name=theme-color]').setAttribute('content',m==='night'?'#0a0908':m==='light'?'#fff7f2':'#f4f5f7')}catch(e){document.documentElement.dataset.mode='gallery'}</script></head>
 <body>
 <div id="curtain" class="curtain" role="button" tabindex="0" aria-label="进入游戏" onclick="this.classList.add('open');setTimeout(()=>this.remove(),1200)"><i class="drape l"></i><i class="drape r"></i><div class="curtain-inner"><div class="c-cast"><img src="./art/0.webp" alt=""><img src="./art/41.webp" alt=""><img src="./art/38.webp" alt=""><img src="./art/58.webp" alt=""><img src="./art/64.webp" alt=""></div><p class="c-eyebrow">CLAW TOGETHER · ARCADE</p><h2 class="c-title" data-i="title">一起抓娃娃</h2><i class="c-line"></i><p class="c-sub" data-i="castSub">9 台主题机 · 72 款毛绒与模型</p><span class="c-enter" data-i="enter">轻触开启营业 · TAP TO ENTER</span></div></div>
 <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -30,7 +30,7 @@
    <div id="machine" role="region" aria-label="3D claw machine"></div>
    <div class="scene-vignette" aria-hidden="true"></div>
    <div id="stageLoader" class="stage-loader" aria-live="polite"><div class="loader-claw"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="12" r="4" fill="currentColor"/><path d="M12.2 14.4 7.4 20.8l2.8 4.8M19.8 14.4l4.8 6.4-2.8 4.8M16 16.2v6.6l-1.8 3.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="loader-bar"><i></i></div><span data-i="started">正在布置机台…</span></div>
-   <div class="scene-top"><button id="machinePickBtn" class="machine-pill" type="button" aria-haspopup="dialog"><span id="themeCode">01 · 月光旅店</span><i aria-hidden="true">▾</i></button></div>
+   <div class="scene-top"><button id="machinePickBtn" class="machine-pill" type="button" aria-haspopup="dialog"><span id="themeCode">01 · 月光旅店</span><i aria-hidden="true">▾</i></button><span id="traitBadge" class="trait-badge" hidden></span></div>
    <section id="mission" class="stage-mission" hidden aria-live="polite"><img id="goalArt" alt=""><div class="sm-info"><small data-i="challengeTitle"></small><strong id="goalName"></strong><span id="missionText"></span></div><div class="mission-actions"><button id="copyQuest" data-i="copyQuest"></button><button id="retry" data-i="retry" hidden></button><a id="lobby" href="./" data-i="lobby"></a></div></section>
    <div id="aimTarget" class="aim-target" hidden><img id="aimImg" alt=""><div><b id="aimName"></b><small id="aimMeta"></small></div></div>
    <button id="prevMachine" class="stage-nav prev" type="button" aria-label="上一台机台">‹</button>
@@ -69,6 +69,11 @@
   <div id="invalid" hidden role="alert"><span data-i="invalid"></span> <a href="./" data-i="lobby"></a></div>
   <div class="console-foot">
    <div class="hud-line"><div class="status" id="status" role="status" aria-live="polite"><i></i><span>加载机台…</span></div><div class="coins grab-coins"><span class="coin-mark" aria-hidden="true">✦</span><strong id="balance">20</strong><span class="sr-only" data-i="balance">金币</span><button id="refill" class="refill-chip" data-i="refill" hidden>+10</button></div></div>
+   <div id="clawModes" class="claw-modes" role="radiogroup" aria-label="抓爪模式">
+    <button type="button" data-claw="normal" aria-pressed="true">🦾 <span data-i="modeNormal">经典爪</span></button>
+    <button type="button" data-claw="magnet" aria-pressed="false">🧲 <span data-i="modeMagnet">磁吸</span> <em id="magCnt">3</em></button>
+    <button type="button" data-claw="sweep" aria-pressed="false">🥊 <span data-i="modeSweep">推拨</span> <em id="swpCnt">3</em></button>
+   </div>
    <div class="controller">
     <div class="pad-shell"><div class="pad" role="group" aria-label="移动抓爪"><button class="up" data-move="up" aria-label="向里">▲︎</button><button class="leftbtn" data-move="left" aria-label="向左">◀︎</button><span class="center-dot"></span><button class="rightbtn" data-move="right" aria-label="向右">▶︎</button><button class="down" data-move="down" aria-label="向外">▼︎</button></div></div>
     <div class="turn-shell"><button id="rotateLeft" aria-label="逆时针旋转">↶</button><button id="rotateRight" aria-label="顺时针旋转">↷</button><small data-i="rotate">旋转</small></div>
@@ -98,6 +103,6 @@
   <div><small id="ugcTag">AI CO-CREATION</small><strong id="ugcName"></strong><p id="ugcBio"></p><button type="button" id="ugcSpawn" class="ugc-primary" data-i="ugcSpawn">投入当前娃娃机开抓！</button></div>
  </div>
 </div></dialog>
-<script type="module" src="./app.js?v=17"></script>
+<script type="module" src="./app.js?v=18"></script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script>
 </body></html>

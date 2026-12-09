@@ -148,12 +148,23 @@ function makeLowerTalonGeo() {
   return g;
 }
 
+export const MACHINE_TRAITS = {
+  4: { id: 'lowg', gravity: -4.2, friction: 0.44, restitution: 0.14, key: 'traitLowG' },
+  7: { id: 'glide', gravity: -9.81, friction: 0.10, restitution: 0.05, key: 'traitGlide' },
+  8: { id: 'metal', gravity: -10.5, friction: 0.52, restitution: 0.02, key: 'traitMetal' },
+};
+
 export class Machine {
-  constructor(el, { onPhase, onCatch, onSound, onTarget, onCallout, casual = true, config, mode = 'gallery' }) {
+  constructor(el, { onPhase, onCatch, onSound, onTarget, onCallout, onOrb, casual = true, config, mode = 'gallery' }) {
     this.el = el;
     this.mode = mode;
     this.casual = casual;
     this.cfg = casual ? { ...DEFAULT_CONFIG, ...config } : { ...TOURNAMENT_CONFIG };
+    this.clawMode = 'normal';
+    this.orbRespawn = 0;
+    this.sweptInClose = false;
+    this.sweepFrom = null;
+    this.sweepTo = null;
     this.pityActive = false;
     this.perfectReady = false;
     this.perfectDrop = false;
@@ -166,6 +177,7 @@ export class Machine {
     this.onSound = onSound;
     this.onTarget = onTarget || (() => {});
     this.onCallout = onCallout || (() => {});
+    this.onOrb = onOrb || (() => {});
     this.running = true;
     this.look = { ...HOME };
     this.curLook = { ...HOME };
@@ -434,14 +446,15 @@ export class Machine {
     this.buildCabinet(t);
     this.el.dataset.renderer = this.gl.software ? 'canvas' : 'webgl';
 
-    this.world = new C.World({ gravity: new C.Vec3(0, -9.81, 0) });
+    const trait = this.casual ? MACHINE_TRAITS[i] : null;
+    this.world = new C.World({ gravity: new C.Vec3(0, trait ? trait.gravity : -9.81, 0) });
     this.world.broadphase = new C.SAPBroadphase(this.world);
     this.world.solver.iterations = 12;
     this.world.allowSleep = true;
-    // Soft cotton-stuffed SPOOK contact parameters: zero bounce, firm shell contact so plushies never clip!
+    // Soft cotton-stuffed SPOOK contact parameters (with per-machine signature physics in casual mode!)
     const cm = this.world.defaultContactMaterial;
-    cm.friction = 0.64;
-    cm.restitution = 0.0;
+    cm.friction = trait ? trait.friction : 0.64;
+    cm.restitution = trait ? trait.restitution : 0.0;
     cm.contactEquationStiffness = 2.4e6;
     cm.contactEquationRelaxation = 4;
     cm.frictionEquationStiffness = 1.2e6;
@@ -501,6 +514,10 @@ export class Machine {
         q.b.velocity.scale(0.15, q.b.velocity);
         q.b.angularVelocity.scale(0.15, q.b.angularVelocity);
         q.prevVy = q.b.velocity.y;
+      }
+      if (this.casual && !relayState?.items?.length) {
+        this.orbRespawn = 0;
+        this.spawnOrb();
       }
     }
 
@@ -1262,6 +1279,151 @@ export class Machine {
     return { machine: this.index, target: best.d.id, items };
   }
 
+  setClawMode(mode) {
+    this.clawMode = mode === 'magnet' || mode === 'sweep' ? mode : 'normal';
+  }
+
+  spawnOrb() {
+    if (!this.world || !this.cabinet || this.toys.some((q) => q.isOrb)) return;
+    const g = new T.Group();
+    const coreGeo = new T.IcosahedronGeometry(0.185, 1);
+    const coreMat = new T.MeshStandardMaterial({
+      color: 0xffe45e,
+      emissive: 0xff2a8a,
+      emissiveIntensity: 0.95,
+      roughness: 0.14,
+      metalness: 0.35,
+    });
+    const core = new T.Mesh(coreGeo, coreMat);
+    g.add(core);
+    const haloGeo = new T.TorusGeometry(0.255, 0.022, 8, 32);
+    const haloMat = new T.MeshBasicMaterial({ color: 0xfff08a, transparent: true, opacity: 0.96 });
+    const halo = new T.Mesh(haloGeo, haloMat);
+    halo.rotation.x = Math.PI * 0.42;
+    g.add(halo);
+    g.userData.dispose = () => {
+      coreGeo.dispose();
+      coreMat.dispose();
+      haloGeo.dispose();
+      haloMat.dispose();
+    };
+    const px = 0.05 + (Math.random() - 0.5) * 0.36;
+    const pz = 0.32 + Math.random() * 0.28;
+    const py = 1.18;
+    g.position.set(px, py, pz);
+    this.cabinet.add(g);
+
+    const b = new C.Body({
+      mass: 0.42,
+      position: new C.Vec3(px, py, pz),
+      linearDamping: 0.28,
+      angularDamping: 0.35,
+    });
+    b.addShape(new C.Sphere(0.165));
+    this.world.addBody(b);
+
+    const d = { id: 'orb', zh: '震荡弹力球', en: 'Shock Orb', level: 2, isOrb: true, image: './icons/icon-192.png' };
+    this.toys.push({
+      d,
+      o: g,
+      b,
+      scale: 1,
+      shadow: null,
+      shiny: true,
+      sparkles: halo,
+      isOrb: true,
+      squash: 0,
+      squashVel: 0,
+      prevVy: 0,
+      eyes: [],
+      eyeOpen: 1,
+      blinkIn: 99,
+      blinkT: 0,
+    });
+  }
+
+  detonateOrb(orb) {
+    if (!orb || !this.toys.includes(orb)) return;
+    const ox = orb.b.position.x;
+    const oy = orb.b.position.y;
+    const oz = orb.b.position.z;
+    this.take(orb);
+    this.orbRespawn = 2;
+    this.shake = Math.max(this.shake, 0.055);
+    this.chuteFlash = 1.0;
+    this.onSound('perfect');
+    this.onSound('win');
+    this.onCallout('orb');
+
+    // Burst of 24 golden/magenta shockwave sparks
+    const geo = new T.SphereGeometry(0.022, 6, 6);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2 + Math.random() * 0.25;
+      const sp = 1.4 + Math.random() * 1.4;
+      const mat = new T.MeshBasicMaterial({ color: i % 2 ? 0xff4fa8 : 0xffe066, transparent: true, opacity: 1 });
+      const mesh = new T.Mesh(geo, mat);
+      mesh.position.set(ox, oy + 0.1, oz);
+      this.cabinet.add(mesh);
+      this.sparks.push({ mesh, vx: Math.cos(a) * sp, vy: 1.4 + Math.random() * 1.2, vz: Math.sin(a) * sp, life: 0, max: 0.65 });
+    }
+
+    // Physical shockwave impulse: blasts nearby plushies upward & biased toward the prize chute!
+    for (const q of this.toys) {
+      if (q.isOrb) continue;
+      const dx = q.b.position.x - ox;
+      const dz = q.b.position.z - oz;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 1.55) continue;
+      const falloff = 1 - dist / 1.55;
+      const toChuteX = SLOT.x - q.b.position.x;
+      const toChuteZ = SLOT.z - q.b.position.z;
+      const cLen = Math.hypot(toChuteX, toChuteZ) || 1;
+      const radX = dist > 0.05 ? dx / dist : 0;
+      const radZ = dist > 0.05 ? dz / dist : 0;
+      const ix = (radX * 0.35 + (toChuteX / cLen) * 0.95) * (2.6 + falloff * 2.2) * q.b.mass;
+      const iz = (radZ * 0.35 + (toChuteZ / cLen) * 0.95) * (2.6 + falloff * 2.2) * q.b.mass;
+      const iy = (2.1 + falloff * 1.9) * q.b.mass;
+      q.b.wakeUp();
+      q.b.applyImpulse(new C.Vec3(ix, iy, iz));
+      q.squashVel += 1.2;
+    }
+    this.onOrb();
+  }
+
+  performSweep() {
+    if (this.sweptInClose) return;
+    this.sweptInClose = true;
+    const toX = SLOT.x - this.aim.x;
+    const toZ = SLOT.z - this.aim.z;
+    const len = Math.hypot(toX, toZ) || 1;
+    const ux = toX / len;
+    const uz = toZ / len;
+    const sweepDist = Math.min(0.68, Math.max(0.28, len * 0.55));
+    this.sweepFrom = { x: this.aim.x, z: this.aim.z };
+    this.sweepTo = {
+      x: clamp(this.aim.x + ux * sweepDist, -LIMITS.x, LIMITS.x),
+      z: clamp(this.aim.z + uz * sweepDist, LIMITS.minZ, LIMITS.maxZ),
+    };
+    this.onSound('grabbed');
+    this.onCallout('sweep');
+    this.shake = Math.max(this.shake, 0.022);
+    this.spawnAimSparks(this.aim.x, this.aim.z);
+
+    // Apply physical directional sweep impulse toward the chute to all plushies in front of the wide claw!
+    for (const q of [...this.toys]) {
+      const dist = Math.hypot(q.b.position.x - this.aim.x, q.b.position.z - this.aim.z);
+      if (dist > 0.62) continue;
+      if (q.isOrb) {
+        this.detonateOrb(q);
+        continue;
+      }
+      const strength = (1 - dist / 0.68) * 1.1 + 0.55;
+      q.b.wakeUp();
+      q.b.applyImpulse(new C.Vec3(ux * 3.8 * strength * q.b.mass, 1.35 * strength * q.b.mass, uz * 3.8 * strength * q.b.mass));
+      q.squashVel -= 0.9;
+    }
+  }
+
   spawnCustom(dna) {
     if (!this.world || !this.cabinet) return;
     const x = clamp((Math.random() - 0.5) * 0.7 + 0.15, -0.7, 0.9);
@@ -1294,9 +1456,16 @@ export class Machine {
     this.slipProgress = 0;
     this.touchSounded = false;
     this.slipSounded = false;
+    this.sweptInClose = false;
+    this.sweepFrom = null;
+    this.sweepTo = null;
     this.btnPress = 1;
     this.perfectDrop = !!(this.casual && this.lastLockStrong && this.perfectReady);
-    if (this.perfectDrop) {
+    if (this.casual && this.clawMode === 'magnet') {
+      this.onSound('perfect');
+      this.onCallout('magnet');
+      this.spawnAimSparks(this.aim.x, this.aim.z);
+    } else if (this.perfectDrop) {
       this.onSound('perfect');
       this.onCallout('perfect');
       this.spawnAimSparks(this.aim.x, this.aim.z);
@@ -1305,9 +1474,9 @@ export class Machine {
     }
     this.startAt('lower');
 
-    const near = this.toys.filter((q) => Math.hypot(q.b.position.x - this.aim.x, q.b.position.z - this.aim.z) < 0.39);
+    const near = this.toys.filter((q) => Math.hypot(q.b.position.x - this.aim.x, q.b.position.z - this.aim.z) < (this.clawMode === 'sweep' ? 0.55 : 0.39));
     const top = near.length ? Math.max(...near.map((q) => q.b.position.y)) : 0.22;
-    this.low = clamp(top + 0.45, 0.56, 1.46);
+    this.low = clamp(top + (this.clawMode === 'sweep' ? 0.38 : 0.45), 0.52, 1.46);
     return true;
   }
 
@@ -1320,9 +1489,11 @@ export class Machine {
 
   acquire() {
     if (this.held) return;
+    if (this.casual && this.clawMode === 'sweep') return;
     let pick = null;
     let best = -Infinity;
-    const sw = this.casual ? (this.cfg.sweetSpot ?? 0.84) : 1;
+    const isMag = this.casual && this.clawMode === 'magnet';
+    const sw = this.casual ? (isMag ? 1.18 : (this.cfg.sweetSpot ?? 0.84)) : 1;
     const rw = this.casual ? (this.cfg.rarityWeight ?? 0.10) : 0.075;
     for (const q of this.toys) {
       let score;
@@ -1333,8 +1504,8 @@ export class Machine {
         const dz = (q.b.position.z - this.aim.z) / sw;
         const dist = Math.hypot(dx, dz);
         const dy = Math.abs(q.b.position.y - (this.y - 0.46));
-        if (dist > 0.43 || dy > 0.37) score = -Infinity;
-        else score = 1 - dist * 2.3 - dy * 0.6 + 0.05 * Math.cos(3 * (Math.atan2(dz, dx) + this.angle)) - q.d.level * rw;
+        if (dist > (isMag ? 0.52 : 0.43) || dy > (isMag ? 0.45 : 0.37)) score = -Infinity;
+        else score = 1 - dist * (isMag ? 1.7 : 2.3) - dy * 0.6 + 0.05 * Math.cos(3 * (Math.atan2(dz, dx) + this.angle)) - q.d.level * rw + (q.isOrb ? 0.22 : 0);
       }
       if (score > best) {
         best = score;
@@ -1342,17 +1513,23 @@ export class Machine {
       }
     }
     if (!pick || best < 0.16) return;
+    if (pick.isOrb) {
+      this.detonateOrb(pick);
+      return;
+    }
 
     let effGrip = best;
     this.carrySlip = false;
     if (this.casual) {
       const power = this.cfg.clawPower ?? 0.72;
       const skillBonus = this.perfectDrop ? 0.12 : 0;
-      effGrip = (best + this.luck + skillBonus) * power;
-      if (this.pityActive) {
-        effGrip = Math.max(effGrip + 0.36, 0.74);
+      const isMetal = pick.shiny || pick.d.series === 'express' || pick.d.series === 'aero' || pick.d.series === 'kingdoms' || pick.d.series === 'marsh';
+      const magBonus = isMag ? (isMetal ? 0.46 : 0.22) : 0;
+      effGrip = (best + this.luck + skillBonus + magBonus) * power;
+      if (this.pityActive || (isMag && isMetal)) {
+        effGrip = Math.max(effGrip + 0.36, 0.78);
       } else {
-        const shake = this.cfg.carryShake ?? 0.30;
+        const shake = (this.cfg.carryShake ?? 0.30) * (isMag ? 0.35 : 1);
         const slipProb = shake * clamp(1.06 - effGrip, 0.08, 0.92);
         if (effGrip >= this.holdNeed && Math.random() < slipProb) {
           this.carrySlip = true;
@@ -1648,7 +1825,11 @@ export class Machine {
       }
     }
     if (this.clawLedMat) {
-      if (this.perfectDrop || (this.casual && this.pityActive && this.phase !== 'ready')) {
+      if (this.casual && this.clawMode === 'magnet') {
+        this.clawLedMat.color.setHex(0x38bdf8); // Electric Magnet cyan!
+      } else if (this.casual && this.clawMode === 'sweep') {
+        this.clawLedMat.color.setHex(0xf97316); // Bumper Sweep orange!
+      } else if (this.perfectDrop || (this.casual && this.pityActive && this.phase !== 'ready')) {
         this.clawLedMat.color.setHex(0xffe074); // Overdrive gold!
       } else if (this.held && (this.phase === 'lift' || this.phase === 'carry')) {
         this.clawLedMat.color.setHex(0x98f7c8); // Emerald grip lock!
@@ -1678,7 +1859,13 @@ export class Machine {
       const lockScale = this.lastLockStrong ? 0.90 * pulse : 1.0 * pulse;
       this.ring.scale.set(lockScale, 1, lockScale);
       this.ringTicks.rotation.y = this.angle;
-      if (this.perfectReady) {
+      if (this.casual && this.clawMode === 'magnet') {
+        this.ringMat.color.setHex(0x38bdf8);
+        this.ringMat.opacity = 0.96;
+      } else if (this.casual && this.clawMode === 'sweep') {
+        this.ringMat.color.setHex(0xf97316);
+        this.ringMat.opacity = 0.96;
+      } else if (this.perfectReady) {
         this.ringMat.color.setHex(0xffe07d);
         this.ringMat.opacity = 1.0;
       } else if (this.lastLockStrong) {
@@ -1786,10 +1973,19 @@ export class Machine {
     }
 
     if (phase === 'close') {
-      this.commandOpen = mix(1, 0.05, u);
-      if (t >= 0.55 && !this.acquiredInClose) {
-        this.acquiredInClose = true;
-        this.acquire();
+      if (this.casual && this.clawMode === 'sweep') {
+        this.commandOpen = 1;
+        if (!this.sweptInClose) this.performSweep();
+        if (this.sweepFrom && this.sweepTo) {
+          this.aim.x = mix(this.sweepFrom.x, this.sweepTo.x, u);
+          this.aim.z = mix(this.sweepFrom.z, this.sweepTo.z, u);
+        }
+      } else {
+        this.commandOpen = mix(1, 0.05, u);
+        if (t >= 0.55 && !this.acquiredInClose) {
+          this.acquiredInClose = true;
+          this.acquire();
+        }
       }
     }
 
@@ -1857,11 +2053,21 @@ export class Machine {
       }
       this.startAt('return');
     }
-    if (phase === 'return') this.startAt('ready');
+    if (phase === 'return') {
+      if (this.casual && this.orbRespawn > 0) {
+        this.orbRespawn--;
+        if (this.orbRespawn === 0) this.spawnOrb();
+      }
+      this.startAt('ready');
+    }
   }
 
   awardPlush(hit) {
     if (!hit || !this.toys.includes(hit)) return;
+    if (hit.isOrb) {
+      this.detonateOrb(hit);
+      return;
+    }
     this.turnCaught = true;
     if (this.awarded === hit) this.awarded = null;
     if (this.held === hit) this.release();
