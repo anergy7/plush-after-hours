@@ -1071,24 +1071,25 @@ html[data-mode=night] .bento-btn .bi-sky{color:#7dd3fc}
  .ros-item img{width:28px;height:28px}
  .ros-item span{font-size:9.5px}
  .desk-ops{gap:6px;justify-content:flex-start}
- .spot-card{padding:8px 10px;gap:6px}
- .spot-main{grid-template-columns:46px 1fr;gap:8px}
- .spot-art{width:46px;height:46px;border-radius:11px}
- .spot-art img{width:40px;height:40px}
- .spot-info b{font-size:13.5px}
+ .spot-card{padding:6px 9px;gap:4px}
+ .spot-main{grid-template-columns:44px 1fr;gap:8px}
+ .spot-art{width:44px;height:44px;border-radius:10px}
+ .spot-art img{width:38px;height:38px}
+ .spot-info b{font-size:13px}
  .spot-info small{margin:2px 0 0;font-size:9.5px}
  .spot-info p{display:none}
- .spot-foot{padding-top:6px;font-size:10px}
- .pity-card{padding:7px 10px;gap:5px}
- .desk-bento{gap:6px}
- .bento-btn{padding:6px 8px;gap:7px;border-radius:11px}
- .bento-btn .b-ico{width:26px;height:26px;border-radius:8px;font-size:13px}
- .bento-btn b{font-size:11.5px}
+ .spot-foot{padding-top:5px;font-size:10px}
+ .pity-card{padding:5px 9px;gap:4px}
+ .desk-bento{gap:5px}
+ .bento-btn{padding:5px 7px;gap:6px;border-radius:10px}
+ .bento-btn .b-ico{width:24px;height:24px;border-radius:7px;font-size:12.5px}
+ .bento-btn b{font-size:11px}
  .bento-btn small{display:none}
- .console-foot{gap:7px}
- .pad{grid-template:repeat(3,34px)/repeat(3,34px)}
- .turn-shell button{width:34px;height:34px}
- .grab{height:50px}
+ .console-foot{gap:5px}
+ .claw-modes button{height:24px;font-size:10.5px}
+ .pad{grid-template:repeat(3,33px)/repeat(3,33px)}
+ .turn-shell button{width:33px;height:33px}
+ .grab{height:46px}
 }
 
 @media (max-width:760px){
@@ -1117,3 +1118,37 @@ html[data-mode=night] .bento-btn .bi-sky{color:#7dd3fc}
 /* v0.16 · Global touch & text-selection lock so mobile long-press / drag never highlights text */
 html,body,button,a,img,svg,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* v0.17 · Light-Strategy Claw Modes (Classic / Magnet / Sweep) & Per-Machine Physics Trait Badge */
+.scene-top{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.trait-badge{display:inline-flex;align-items:center;height:30px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;color:#fff;background:linear-gradient(135deg,rgba(14,165,233,.92),rgba(99,102,241,.92));box-shadow:0 6px 16px -4px rgba(14,165,233,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.trait-badge[hidden]{display:none!important}
+
+.claw-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.claw-modes[hidden]{display:none!important}
+.claw-modes button{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 6px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);transition:all .15s ease}
+.claw-modes button em{font-style:normal;font-size:10px;font-weight:800;min-width:16px;height:16px;padding:0 4px;border-radius:999px;display:inline-grid;place-items:center;background:rgba(255,255,255,.12);color:inherit}
+.claw-modes button:disabled{opacity:.38;cursor:not-allowed}
+.claw-modes button[data-claw=normal][aria-pressed=true]{color:var(--gold-ink);background:var(--gold);border-color:transparent;box-shadow:0 4px 12px -4px rgba(245,197,24,.6)}
+.claw-modes button[data-claw=magnet][aria-pressed=true]{color:#fff;background:linear-gradient(135deg,#0ea5e9,#0284c7);border-color:transparent;box-shadow:0 4px 14px -4px rgba(14,165,233,.65)}
+.claw-modes button[data-claw=sweep][aria-pressed=true]{color:#fff;background:linear-gradient(135deg,#f97316,#ea580c);border-color:transparent;box-shadow:0 4px 14px -4px rgba(249,115,22,.65)}
+.claw-modes button[aria-pressed=true] em{background:rgba(0,0,0,.18);color:#fff}
+.claw-modes button[data-claw=normal][aria-pressed=true] em{color:var(--gold-ink)}
+html[data-mode=gallery] .claw-modes button:not([aria-pressed=true]){background:#f4f5f7;border-color:rgba(24,24,27,.07);color:#52525b}
+html[data-mode=gallery] .claw-modes button:not([aria-pressed=true]) em{background:rgba(24,24,27,.08)}
+html[data-mode=light] .claw-modes button:not([aria-pressed=true]){background:#fff7f2;border-color:var(--line);color:var(--muted)}
+html[data-mode=light] .claw-modes button:not([aria-pressed=true]) em{background:rgba(244,114,182,.14)}
+
+@media (max-width:760px){
+ .trait-badge{height:26px;padding:0 8px;font-size:10px}
+ .claw-modes{gap:5px}
+ .claw-modes button{height:26px;font-size:10.5px;gap:3px}
+ .console{padding:6px 12px 8px;gap:4px}
+ .console-foot{gap:5px}
+}
+@media (max-width:760px) and (max-height:660px){
+ .pad{grid-template:repeat(3,33px)/repeat(3,33px)}
+ .turn-shell button{width:32px;height:32px}
+ .grab-wrap{width:90px;height:90px}
+ .grab{width:78px;height:78px}
+}

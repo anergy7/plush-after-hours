@@ -1,7 +1,7 @@
 import {decode,link,round,decodeRelay,relayLink} from './challenge.js';
 import {themes,toys,rarity,copy,bios,TOTAL,SET_SIZE,members,machineOf} from './catalog.js';
 import {load,persist} from './storage.js';
-import {Machine} from './machine.js';
+import {Machine,MACHINE_TRAITS} from './machine.js';
 import {creditCatch,luckBonus,LUCK_MAX,giftAvailable,claimGift,setProgress,completeSet,SET_REWARD} from './rules.js';
 import {catchCard,groupPhoto,shareImage,toast} from './growth.js';
 import {loadConfig,sanitizeConfig} from './config.js';
@@ -134,12 +134,33 @@ function updateAimBadge(){
  box.classList.toggle('locked',aimedStrong);
  box.hidden=false;
 }
+let clawMode='normal',tools={magnet:3,sweep:3};
+function syncClawModes(){
+ const bar=$('clawModes');if(!bar)return;
+ const special=!!(run||relayRun);bar.hidden=special;
+ if(special){clawMode='normal';machine?.setClawMode('normal');return;}
+ if((clawMode==='magnet'&&tools.magnet<=0)||(clawMode==='sweep'&&tools.sweep<=0))clawMode='normal';
+ if(machine&&machine.phase==='ready')machine.setClawMode(clawMode);
+ if($('magCnt'))$('magCnt').textContent=tools.magnet;
+ if($('swpCnt'))$('swpCnt').textContent=tools.sweep;
+ bar.querySelectorAll('[data-claw]').forEach(b=>{
+  const m=b.dataset.claw;
+  b.setAttribute('aria-pressed',String(m===clawMode));
+  b.disabled=(m==='magnet'&&tools.magnet<=0)||(m==='sweep'&&tools.sweep<=0);
+ });
+}
+$('clawModes')?.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-claw]');if(!btn||btn.disabled||!machine||machine.phase!=='ready')return;
+ clawMode=btn.dataset.claw;unlockAudio();tone('tick');syncClawModes();
+});
 function showTheme(){
  const theme=themes[current];
  document.documentElement.style.setProperty('--accent',theme[4]);
  $('themeName').textContent=tName(current);$('themeStory').textContent=tStory(current);
  $('themeNumber').textContent=(current+1+'').padStart(2,'0')+' / '+(themes.length+'').padStart(2,'0');
  $('themeCode').textContent=(current+1+'').padStart(2,'0')+' · '+tName(current);
+ const tb=$('traitBadge'),tr=(!run&&!relayRun)?MACHINE_TRAITS[current]:null;
+ if(tb){tb.hidden=!tr;if(tr)tb.textContent=t(tr.key);}
  if($('prevMachine'))$('prevMachine').disabled=!!(run||relayRun);
  if($('nextMachine'))$('nextMachine').disabled=!!(run||relayRun);
  if($('machinePickBtn'))$('machinePickBtn').disabled=!!(run||relayRun);
@@ -216,6 +237,9 @@ function showCallout(kind){
  const map={
   perfect:[t('calloutPerfect'),'gold'],
   power:[t('calloutPower'),'gold'],
+  orb:[t('calloutOrb'),'gold'],
+  magnet:[t('calloutMagnet'),'mint'],
+  sweep:[t('calloutSweep'),'rose'],
   close:[t('calloutClose'),'rose'],
   win:[t('calloutWin'),'mint']
  };
@@ -327,7 +351,9 @@ function result(d,info={}){
   if(info.shiny)data.shiny[d.id]=Math.min(999999,(data.shiny[d.id]||0)+1);
   setM=machineOf(d.id);setNow=completeSet(data,setM);
  }
- data.misses=0;combo++;data.best=Math.max(data.best,combo);event('catch_plush',{id:d.ugc?'ugc':d.id,level:d.level,new:isNew,shiny:!!info.shiny,machine:current});
+ data.misses=0;combo++;data.best=Math.max(data.best,combo);
+ if(!run&&!relayRun){tools.magnet=Math.min(9,tools.magnet+1);tools.sweep=Math.min(9,tools.sweep+1);syncClawModes();}
+ event('catch_plush',{id:d.ugc?'ugc':d.id,level:d.level,new:isNew,shiny:!!info.shiny,machine:current});
  persist(data);updateMoney();tone('win');showCallout('win');showTheme();
  if(combo>1)toast(toasts,fill(t('combo'),{n:combo}),'combo');
  if(info.shiny)toast(toasts,t('shinyGot'),'shiny');
@@ -367,7 +393,7 @@ function result(d,info={}){
 function setPhase(p){
  if(p==='ready'&&run){notify(run.outcome??(run.used?active:'aimGoal'))}
  else if(p==='ready'&&relayRun){notify(relayRun.outcome==='won'?'relayWon':relayRun.outcome==='lost'?'relayLost':'relayGoal')}
- else if(p==='ready'){if(active!=='miss'&&active!=='win')notify(data.coins?'ready':'none')}
+ else if(p==='ready'){if(active!=='miss'&&active!=='win')notify(data.coins?'ready':'none');syncClawModes();}
  else if(p!=='return')notify(p);
  updateMoney();updateAimBadge();
 }
@@ -376,12 +402,20 @@ function drop(){if(!machine||!machine.running||machine.phase!=='ready')return;
  if(run){if(!run.start())return;unlockAudio();if(run.used===1)event('challenge_start');machine.start();updateMoney();updateAimBadge();return}
  if(relayRun){if(relayRun.pending||relayRun.outcome||relayRun.used>=relayRun.max)return;relayRun.used++;relayRun.pending=true;unlockAudio();machine.luck=0.10;tone('coin');machine.start();updateMoney();updateAimBadge();return}
  if(data.coins<1)return;unlockAudio();clearTimeout(phaseToast);hideResult();data.coins--;data.plays++;if(data.coach)data.coach=false;
+ const usedMode=clawMode;
+ if(usedMode==='magnet'&&tools.magnet>0)tools.magnet--;
+ if(usedMode==='sweep'&&tools.sweep>0)tools.sweep--;
+ machine.setClawMode(usedMode);
  machine.luck=luckBonus(data.misses,opConfig.luckStep);
  machine.pityActive=opConfig.pityCycle>0&&data.misses>=opConfig.pityCycle-1;
- save();tone('coin');event('drop',{machine:current});if(!machine.start()){data.coins++;data.plays--;save();}updateMoney();updateAimBadge();}
+ save();tone('coin');event('drop',{machine:current,claw:usedMode});
+ if(!machine.start()){data.coins++;data.plays--;if(usedMode==='magnet')tools.magnet++;if(usedMode==='sweep')tools.sweep++;save();}
+ else if(usedMode!=='normal'){clawMode='normal';}
+ syncClawModes();updateMoney();updateAimBadge();}
 locale();showSound();
 try{
- machine=new Machine($('machine'),{mode,casual:!run,config:opConfig,onPhase:setPhase,onCatch:result,onSound:tone,onCallout:showCallout,onTarget:(d,strong,shiny)=>{aimedToy=d;aimedStrong=strong;aimedShiny=!!shiny;updateAimBadge();if(data.coach)updateMoney();}});
+ machine=new Machine($('machine'),{mode,casual:!run,config:opConfig,onPhase:setPhase,onCatch:result,onSound:tone,onCallout:showCallout,onOrb:()=>{data.coins=Math.min(999999,data.coins+1);tools.magnet=Math.min(9,tools.magnet+1);tools.sweep=Math.min(9,tools.sweep+1);save();syncClawModes();updateMoney();toast($('toasts'),t('calloutOrb'),'shiny');},onTarget:(d,strong,shiny)=>{aimedToy=d;aimedStrong=strong;aimedShiny=!!shiny;updateAimBadge();if(data.coach)updateMoney();}});
+ syncClawModes();
  machine.setTheme(current,config?.seed,relayConfig);if(run)event('challenge_open');if(relayRun)event('relay_open');$('machine').addEventListener('lost3d',()=>{$('error').hidden=false;$('grab').disabled=true});
  setTimeout(()=>setStageLoading(false),240);
  notify(run?'aimGoal':relayRun?'relayGoal':data.coins?'ready':'none');updateMoney();updateAimBadge();

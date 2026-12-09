@@ -53,6 +53,15 @@ export const EXTRA = {
   calloutPower: ['⚡ FULL POWER! 满电压强力爪', '⚡ FULL VOLTAGE CLAW!', '⚡ フルパワー！', '⚡ 풀파워 집게!'],
   calloutClose: ['😱 差一毫米！好悬', '😱 SO CLOSE!', '😱 おしい！', '😱 아깝다!'],
   calloutWin: ['🎉 一爪入魂！', '🎉 CATCH!', '🎉 ゲット！', '🎉 뽑았다!'],
+  calloutOrb: ['💥 震荡波爆发！退还 1 币 + 道具充能', '💥 SHOCKWAVE! +1 Coin & Tools', '💥 衝撃波！コイン返却＆チャージ', '💥 충격파! 코인 환급 + 도구 충전'],
+  calloutMagnet: ['🧲 强磁吸锁！金属/闪光稳抓', '🧲 MAGNET LOCK! Metal & Shiny', '🧲 マグネットロック！', '🧲 자석 락온!'],
+  calloutSweep: ['🥊 推拨横扫！冲向取偶口', '🥊 POWER SWEEP TO CHUTE!', '🥊 押し出しスイープ！', '🥊 출구로 밀어내기!'],
+  modeNormal: ['经典爪', 'Classic', '標準', '기본'],
+  modeMagnet: ['磁吸', 'Magnet', '磁石', '자석'],
+  modeSweep: ['推拨', 'Sweep', '押出', '밀기'],
+  traitLowG: ['🪐 低重力漂浮', '🪐 Low-G Float', '🪐 低重力', '🪐 저중력'],
+  traitGlide: ['❄️ 顺滑滑轨', '❄️ Glide Rail', '❄️ スライド', '❄️ 슬라이드'],
+  traitMetal: ['🧲 强磁金属台', '🧲 Metal Mag', '🧲 メタル台', '🧲 메탈 자석'],
 };
 
 const JA = {
